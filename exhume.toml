@@ -1,0 +1,31 @@
+[project]
+name = "revelation96"
+root = "."
+src = "src"
+matched = "matched.txt"
+build = "build"
+
+[binary]
+exe = "original/REVELATE.EXE"
+ovr = "original/REVELATE.OVR"
+dgroup_para = 0x1E95
+
+[toolchain]
+profile = "turbo-pascal"
+home = "<toolchains>/tp700-oct05"
+dos = "emu2"
+# FC.BAT build switches plus a detailed map for Exhume.
+opts = "/GD /L /B /$D- /$G+ /$O+ /$V-"
+
+[pascal]
+program = "REVELATE"
+globals_unit = "COMMON"
+units_file = "re/units.toml"
+symbols_file = "re/symbols.toml"
+dseg_file = "re/dseg.toml"
+rtl_units = ["SYSTEM", "CRT", "DOS", "OVERLAY", "PRINTER"]
+data_pad = 64
+code_pad_procs = 1
+
+[pascal.gate]
+exact_rebuild = true
