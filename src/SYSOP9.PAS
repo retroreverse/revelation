@@ -24,19 +24,21 @@ uses
   sysop1;
 
 const sepr9=#3#5+#3#9+':'+#3#5;
-var zc:integer;
+var zc:integer;  { File area index during reordering }
 
+{ Edit file areas. }
 procedure dlboardedit;
 const ltype:integer=1;
-var i1,ii,iii,iv,culb,i2,xx:integer;
+var i1,ii,iii,iv,culb,i2,xx:integer;  { Current file area }
     c:char;
     s0:astr;
-    f:file;
-    abort,next,done,dude:boolean;
-    filetempname:string;
+    f:file;  { Working binary file }
+    abort,next,done,dude:boolean;  { Cancellation requested, Skip to the next entry, Loop exit flag }
+    filetempname:string;  { Temporary filename }
 
+  { Find an unused index number. }
   function newindexno:longint;
-  var ubrd:ulrec;
+  var ubrd:ulrec;  { File area settings }
       i,j:integer;
   begin
     reset(ulf);
@@ -49,6 +51,7 @@ var i1,ii,iii,iv,culb,i2,xx:integer;
     newindexno:=j;
   end;
 
+  { Delete an area definition. }
   procedure dlbed(x:integer);
   var i,j:integer;
   begin
@@ -65,6 +68,7 @@ var i1,ii,iii,iv,culb,i2,xx:integer;
     end;
   end;
 
+  { Insert an area definition. }
   procedure dlbei(x:integer);
   var s:string;
       i,j,k:integer;
@@ -100,8 +104,9 @@ var i1,ii,iii,iv,culb,i2,xx:integer;
     end;
   end;
 
+  { Move an area in the list. }
   procedure dlbep(x,y:integer);
-  var tempuboard:ulrec;
+  var tempuboard:ulrec;  { File area settings }
       i,j,k:integer;
   begin
     k:=y; if (y>x) then dec(y);
@@ -119,11 +124,13 @@ var i1,ii,iii,iv,culb,i2,xx:integer;
 {    inc(x); inc(y);} {y:=k;}
   end;
 
+  { Check for a shared upload path. }
   function samulpath(dl,ul:astr):astr;
   begin
     if (dl<>ul) then samulpath:=ul else samulpath:='Same';
   end;
 
+  { Format the selected flag state. }
   function flagstate(fb:ulrec):astr;
   var s:astr;
   begin
@@ -138,6 +145,7 @@ var i1,ii,iii,iv,culb,i2,xx:integer;
     flagstate:=s;
   end;
 
+  { Read file area details. }
   procedure getdirspec(var s:string);
   begin
     with memuboard do
@@ -147,15 +155,16 @@ var i1,ii,iii,iv,culb,i2,xx:integer;
         s:=fexpand(systat.SystemPath+filename+'.DIR');
   end;
 
+  { Modify the selected area. }
   procedure dlbem;
-  var f:file;
-      dirinfo:searchrec;
-      xloaded,i,ii:integer;
+  var f:file;  { Working binary file }
+      dirinfo:searchrec;  { DOS directory search result }
+      xloaded,i,ii:integer;  { Loaded entry number }
       c:char;
       s,s1,s2:astr;
       b:byte;
       xx:integer;
-      changed,nospace,ok:boolean;
+      changed,nospace,ok:boolean;  { Unsaved edits, Insufficient space, Operation succeeded }
   begin
     xloaded:=-1;
     prt('^5^1Begin Editing At Which ^9[^20^9-^2'+cstr(maxulb)+'^9]: ^1'); inu(ii);
@@ -458,6 +467,7 @@ var i1,ii,iii,iv,culb,i2,xx:integer;
     end;
   end;
 
+  { Edit an individual area setting. }
   procedure dlbepi;
   var i,j:integer;
   begin
@@ -473,11 +483,13 @@ var i1,ii,iii,iv,culb,i2,xx:integer;
     end;
   end;
 
+  { Label active entries. }
   function rnr(b:boolean):astr;
   begin
     if b then rnr:='Active' else rnr:='';
   end;
 
+  { Select the archive type. }
   function atyp(i:integer):astr;
   begin
     if i in [1..6] then atyp:=mln(cstr(i)+'-'+systat.filearcinfo[i].ext,5)

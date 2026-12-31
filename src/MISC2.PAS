@@ -24,6 +24,7 @@ procedure abbs;
 
 implementation
 
+{ Display personal statistics. }
 procedure pstat;
 var c:char;
 begin
@@ -51,9 +52,10 @@ begin
   end;
 end;
 
+{ Offer the bulletin list and display selected entries. }
 procedure bulletins(par:astr);
-var filv:text;
-    main,subs,s:astr;
+var filv:text;  { Working text stream }
+    main,subs,s:astr;  { Argument to printf, Subs text }
     i:integer;
 begin
   prfmsg('MSCBULIN','');
@@ -84,12 +86,13 @@ begin
 end;
 
 
+{ Display the BBS directory. }
 procedure abbs;
-var filvar:text;
+var filvar:text;  { Stream for systat.textpath }
     s,i1,i2:astr;
     c:char;
-    tf:text;
-    there,abort,next:boolean;
+    tf:text;  { Stream for systat.textpath }
+    there,abort,next:boolean;  { There flag, Cancellation requested, Skip to the next entry }
 begin
   abort:=FALSE; next:=FALSE;
   if (not (ramsg in thisuser.ac)) then begin

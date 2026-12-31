@@ -22,12 +22,13 @@ procedure pocolors;
 
 implementation
 
+{ Configure display colors. }
 procedure pocolors;
-var tmp,u:userrec;
+var tmp,u:userrec;  { Caller account }
     c:char;
-    done,col:boolean;
-    cnt,i:integer;
-    thecolor:byte;
+    done,col:boolean;  { Loop exit flag, Result of color }
+    cnt,i:integer;  { Number of entries }
+    thecolor:byte;  { Selected color attribute }
 begin
   {$I-} reset(UserF); {$I+}
   seek(UserF,0); read(UserF,u);

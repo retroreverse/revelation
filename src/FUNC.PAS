@@ -1,3 +1,4 @@
+{ Keyboard scan codes. }
 Const
  ESCAPE=27;
  F1=59;

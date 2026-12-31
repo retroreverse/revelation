@@ -1,3 +1,4 @@
+{ Upload validation and credit. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S+,V-}
 unit file10;
 
@@ -18,13 +19,14 @@ uses miscx;
 
 Var
  isprompt,
-    abort,next,isglobal,ispoints:boolean;
-    c:char;
+    abort,next,isglobal,ispoints:boolean;  { Cancellation requested, Skip to the next entry, Process all areas, Adjust file credits }
+    c:char;  { C character }
 
 
+{ Credit the uploader for the file. }
 procedure creditfile(var u:userrec; un:integer; var f:ulfrec; credit:boolean);
-var rfpts:real;
-    gotpts:longint;
+var rfpts:real;  { File credit before rounding }
+    gotpts:longint;  { Points awarded }
 begin
   if (not systat.fileptratio) then
     gotpts:=0
@@ -57,13 +59,14 @@ begin
   if (un=usernum) then showudstats;
 end;
 
+  { Review uploaded files for validation. }
   procedure valfiles(b:integer; var abort,next:boolean);
-  var u:userrec;
-      f:ulfrec;
+  var u:userrec;  { Caller account }
+      f:ulfrec;  { File directory entry }
       s:astr;
-      lng:longint;
-      oldboard,pl,rn:integer;
-      shownalready:boolean;
+      lng:longint;  { Data length }
+      oldboard,pl,rn:integer;  { Previous selection to restore, File record position or block count, Record number }
+      shownalready:boolean;  { Entry already displayed }
   begin
     oldboard:=fileboard;
     if (fileboard<>b) then changefileboard(b);
@@ -158,6 +161,7 @@ end;
   end;
 
 
+{ Review uploaded files for validation. }
 procedure validatefiles;
 var i:integer;
 

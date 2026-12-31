@@ -38,6 +38,7 @@ uses
 const
 {$I CODEINFO.INC}
 
+{ Locate an input file. }
 procedure findfile2;
 
 begin
@@ -71,6 +72,7 @@ begin
 end;
 
 
+{ Read an integer and flag invalid input. }
 procedure inu(var i:integer);
 var s:string[5];
 begin
@@ -79,6 +81,7 @@ begin
   if (s='') then badini:=TRUE;
 end;
 
+{ Read a byte value and flag invalid input. }
 procedure ini(var i:byte);
 var s:string[3];
 begin
@@ -87,8 +90,9 @@ begin
   if s='' then badini:=TRUE;
 end;
 
+{ Edit a field and report whether it changed. }
 procedure inputwn1(var v:string; l:integer; flags:string; var changed:boolean);
-var s,os:string;
+var s,os:string;  { Original string }
 begin
   os:=v;
   inputmain(s,l,flags);
@@ -100,11 +104,13 @@ begin
   if (os<>v) then changed:=TRUE;
 end;
 
+{ Edit a field and report whether it changed. }
 procedure inputwn(var v:string; l:integer; var changed:boolean);
 begin
 	inputwn1(v,l,'',changed);
 end;
 
+{ Edit a field and report whether it changed. }
 procedure inputwnwc(var v:string; l:integer; var changed:boolean);
 begin
 	inputwn1(v,l,'c',changed);
@@ -117,16 +123,18 @@ end;
           "P" - Capitalize characters ("RICK HADSALL" --> "Rick Hadsall")
 					"E" - Edit Mode - use arrow keys to feed input from buffer
 *)
+{ Handle keystrokes and echo for a line of input. }
 procedure inputmain(var s:string; ml:integer; flags:string);
-var os,os2:string;
+var os,os2:string;  { Original string }
 		cp:integer;
-		index:byte;
+		index:byte;  { Current entry number }
 		tmpstr:string[1];
 		c:char;
-		origcolor:byte;
-		savarrowsvalid:boolean;
-		xxeditmode,xxupperonly,xxcolor,xxnolf,xxredisp,xxcaps:boolean;
+		origcolor:byte;  { Previous text attribute }
+		savarrowsvalid:boolean;  { Saved arrowsvalid }
+		xxeditmode,xxupperonly,xxcolor,xxnolf,xxredisp,xxcaps:boolean;  { Editing an existing field, Convert input to uppercase, Allow color codes, Suppress trailing newline, Redisplay edited input, Capitalize input }
 
+	{ Erase the preceding character. }
 	procedure dobackspace;
 	var i:integer;
 			c:byte;
@@ -277,23 +285,28 @@ begin
 	if (not xxnolf) then nl;
 end;
 
+{ Read a length-limited input field. }
 procedure inputwc(var s:string; ml:integer);
 	begin inputmain(s,ml,'c'); end;
 
+{ Read a length-limited input field. }
 procedure input(var s:string; ml:integer);
 	begin inputmain(s,ml,'u'); end;
 
+{ Read a length-limited input field. }
 procedure inputl(var s:string; ml:integer);
 	begin inputmain(s,ml,''); end;
 
+{ Read a field with capitalization handling. }
 procedure inputcaps(var s:string; ml:integer);
 	begin inputmain(s,ml,'p'); end;
 
+{ Read a menu key. }
 procedure mmkey(var s:string);
-var s1,cs:string;
-		i,newarea:integer;
-		c,cc:char;
-		achange,bb:boolean;
+var s1,cs:string;  { Result of getmsg }
+		i,newarea:integer;  { Selected destination area }
+		c,cc:char;  { Command character }
+		achange,bb:boolean;  { Field changed }
 begin
 	s:='';
 	if (buf<>'') then

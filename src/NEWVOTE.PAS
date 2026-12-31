@@ -25,16 +25,17 @@ implementation
 uses miscx,sysop3,uedit, CfgLists;
 
 type coment=record
-       who:string[36];
-       txt:astr;
+       who:string[36];  { Voter name }
+       txt:astr;  { Ballot text }
      end;
 
-var uf:file of userrec;
+var uf:file of userrec;  { File of caller accounts }
 
+{ Display applicant information. }
 procedure userstuff(x: boolean; vd:nvote; var didwedoshit:boolean);
 var
-  user: userrec;
-  userfil: file of userrec;
+  user: userrec;  { Caller account }
+  userfil: file of userrec;  { File of caller accounts }
 
 begin
   assign(userfil,systat.systempath+'user.lst');
@@ -49,13 +50,14 @@ begin
   close(userfil);
 end;
 
+{ Initialize new user ballots. }
 procedure initnuvotes(view:boolean);
-var vdata:file of nvote;
-    cv:integer;
-    vd:nvote;
-    Abort,Next,FoundFile:Boolean;
-    InF:Text;
-    NUVFile,Temp,Work:String;
+var vdata:file of nvote;  { File of nvote records }
+    cv:integer;  { Loop index }
+    vd:nvote;  { Vote data }
+    Abort,Next,FoundFile:Boolean;  { Cancellation requested, Skip to the next entry, Match located }
+    InF:Text;  { Stream for NUVFile }
+    NUVFile,Temp,Work:String;  { Result of GetTextFileName, Result of temp }
 
 begin
   assign(vdata,systat.systempath+'nuv.dat');
@@ -116,33 +118,35 @@ begin
 end;
 
 {*********************Begin Questionaire****************************}
+{ Collect the applicant questionnaire. }
 procedure newuserquest(readorwrite:byte; thename:astr; fname:string);
 type
   questptr=^qnode;
   infoo = record
-    placex:byte;
-    placey:byte;
-    amount:byte;
+    placex:byte;  { Display coordinates }
+    placey:byte;  { Display coordinates }
+    amount:byte;  { Vote count }
   end;
 
   qnode = record
-    info:infoo;
-    next:questptr;
+    info:infoo;  { Entry details }
+    next:questptr;  { Skip to the next entry }
   end;
 
 var
-  infofile:text;
-  answerfile:text;
-  qlist:questptr;
-  base:char;
+  infofile:text;  { Working text stream }
+  answerfile:text;  { Working text stream }
+  qlist:questptr;  { Question list }
+  base:char;  { Message base name }
   c:char;
 
+  { Read the questionnaire. }
   procedure ReadQuestionaire;
   var
-    temper,temp:string;
-    b,i,amount,j:byte;
-    ch,ch1,ch2:char;
-    printit,charin:boolean;
+    temper,temp:string;  { Saved ch1 }
+    b,i,amount,j:byte;  { Vote count }
+    ch,ch1,ch2:char;  { Input character }
+    printit,charin:boolean;  { Display this entry, Key pressed }
   begin
     assign(infofile,systat.textpath+fname+'.INF');
     reset(infofile);
@@ -242,10 +246,11 @@ var
     close(infofile);
   end;
 
+  { Locate the applicant name. }
   procedure skiptothename(username:string);
   var
-    temper:string;
-    found:boolean;
+    temper:string;  { Temper text }
+    found:boolean;  { Match located }
   begin
     found:=false;
     while not found and not eof(answerfile) do begin
@@ -254,13 +259,14 @@ var
     end;
   end;
 
+  { Load questionnaire answers. }
   procedure ReadAnswers;
   var
     temp:string;
-    amount:byte;
+    amount:byte;  { Vote count }
     i,b:byte;
-    ch,ch1,ch2:char;
-    printit:boolean;
+    ch,ch1,ch2:char;  { Input character }
+    printit:boolean;  { Display this entry }
   begin
     assign(infofile,systat.textpath+fname+'.INF');
     reset(infofile);
@@ -316,16 +322,18 @@ end;
 {********************End Of Questionaire Bullshit*************************}
 
 
+{ Process one application vote. }
 function nuvote1x(answeringall:boolean; qnum:integer; var vd:nvote;
                                             var didwedoshit:boolean):boolean;
 var a,s,pva:astr;
     i,tv:integer;
     c:char;
-    abort,next,changed,doneyet,b:boolean;
-    comment: coment;
-    comm: file of coment;
+    abort,next,changed,doneyet,b:boolean;  { Cancellation requested, Skip to the next entry, Unsaved edits, Processing complete }
+    comment: coment;  { Additional information }
+    comm: file of coment;  { File of coment records }
 
 
+  { Display ballot totals. }
   procedure showvotes;
   begin
     prfmsg('NVVOW',vd.who);
@@ -432,13 +440,15 @@ begin
   nuvote1x:=changed;
 end;
 
+{ Vote on new callers. }
 procedure nuvote;
-var vdata:file of nvote;
-    vd:nvote;
-    i,j,int2,vna:integer;
+var vdata:file of nvote;  { File of nvote records }
+    vd:nvote;  { Vote data }
+    i,j,int2,vna:integer;  { Secondary count }
     s,i1,ij:astr;
-    abort,next,done,lq,waschanged,skip,didwedoshit:boolean;
+    abort,next,done,lq,waschanged,skip,didwedoshit:boolean;  { Loop control, cancellation and selection state }
 
+  { Read the selected vote. }
   procedure getvote(qnum:integer);
   begin
     {$I-}
@@ -450,6 +460,7 @@ var vdata:file of nvote;
     read(vdata,vd); {$I+}
   end;
 
+  { Process one ballot. }
   procedure vote1(answeringall:boolean; qnum:integer);
   begin
     getvote(qnum);
@@ -515,13 +526,14 @@ begin
   end;
 end;
 
+{ Add a ballot. }
 procedure addvote(Descript:astr; fname:astr);
-var vdata:file of nvote;
-    cv,ii:integer;
-    vd:nvote;
+var vdata:file of nvote;  { File of nvote records }
+    cv,ii:integer;  { Loop index }
+    vd:nvote;  { Vote data }
     x:boolean;
-    u1:userrec;
-    uf:file of userrec;
+    u1:userrec;  { Caller account }
+    uf:file of userrec;  { File of caller accounts }
 begin
   assign(vdata,systat.systempath+'nuv.dat');
   {$I-} reset(vdata); {$I+}
@@ -565,6 +577,7 @@ begin
   thisuser.nuv[ii]:=0;
 end;
 
+{ Review submitted ballots. }
 procedure viewvotes;
 
 begin
@@ -587,6 +600,7 @@ begin
 *)
 end;
 
+{ No action required for this format. }
 procedure editvotes;
 
 begin

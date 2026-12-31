@@ -22,9 +22,10 @@ procedure autovalidationcmd(pw:astr);
 
 implementation
 
+{ Apply automatic validation from a menu command. }
 procedure autovalidationcmd(pw:astr);
 var s:astr;
-    ok:boolean;
+    ok:boolean;  { Operation succeeded }
 begin
   if (pw='') then begin
     sysoplog('-> Auto-Validation command executed - No PW specified!  Nothing done.');

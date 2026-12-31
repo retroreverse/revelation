@@ -24,18 +24,19 @@ const
 
 type
   pickitrec=record
-    jackpot:longint;
-    lastpick:array [1..6] of integer;
-    winners:array [1..10] of string;
+    jackpot:longint;  { Current prize pool }
+    lastpick:array [1..6] of integer;  { Previous lottery selection }
+    winners:array [1..10] of string;  { Winning entries }
 {Force Ten #1                      150 points     01/01/80}
-    numsold:longint;
+    numsold:longint;  { Tickets sold }
   end;
 
 var
  top,ln1,ln2,ln3,bar,c2,c3,c4,c5,c6,c7,c8,c9,ct,cj,cq,ck,ca,btm,
  gtp,gln,gbr,g1,g2,g3,g4,g5,g6,gbm,ga,gb,gc,gd,ge,gf,gg,gh,gi,
- bln1,bln2,bln3,bln4,bln5,bln6,bln7,bln8,bln9,bln10,bln11:string;
+ bln1,bln2,bln3,bln4,bln5,bln6,bln7,bln8,bln9,bln10,bln11:string;  { Lottery display line }
 
+{ Initialize the cards. }
 procedure initcards(game:integer);
 begin
   prfmsg('LTINIT','');
@@ -76,11 +77,13 @@ begin
   prfmsg('LTINITD','');
 end;
 
+{ Check for three matching cards. }
 procedure threeofakind(gz:integer);
-var ticket:array[1..6] of integer;
-    deck:array[2..14] of integer;
+var ticket:array[1..6] of integer;  { Current ticket }
+    deck:array[2..14] of integer;  { Available cards }
     i:integer;
 
+  { Draw a card. }
   function card(cardnum:integer):string;
   begin
     case cardnum of
@@ -94,6 +97,7 @@ var ticket:array[1..6] of integer;
     end;
   end;
 
+  { Credit points won. }
   function wonpts(cardnum:integer):integer;
   begin
     case cardnum of
@@ -132,12 +136,14 @@ begin
 end;
 
 
+{ Play the guessing game. }
 procedure guessit(gz:integer);
-var ticket:array[1..6] of integer;
-    choices:array[1..3] of integer;
-    prizes:array[1..9] of integer;
-    i:integer; already:boolean;
+var ticket:array[1..6] of integer;  { Current ticket }
+    choices:array[1..3] of integer;  { Player selections }
+    prizes:array[1..9] of integer;  { Award amounts }
+    i:integer; already:boolean;  { Previously selected }
 
+  { Determine the prize. }
   function pz(num:integer):string;
   begin
     case num of
@@ -147,6 +153,7 @@ var ticket:array[1..6] of integer;
     end;
   end;
 
+  { Award a prize. }
   function prize(num:integer):integer;
   begin
     case num of
@@ -158,10 +165,12 @@ var ticket:array[1..6] of integer;
     end;
   end;
 
+  { Reveal the lottery result. }
   function showme(num,priz:integer):string;
 
+    { Check whether the result may be shown. }
     function oktoshow:boolean;
-    var j:integer; okay:boolean;
+    var j:integer; okay:boolean;  { Okay flag }
     begin
       okay:=false; j:=1;
       while ((j<4) and (not okay)) do begin
@@ -182,8 +191,9 @@ var ticket:array[1..6] of integer;
     end;
   end;
 
+  { Report a winning play. }
   function verygood:boolean;
-  var okay:boolean; q:integer;
+  var okay:boolean; q:integer;  { Okay flag }
   begin
     okay:=FALSE;
     okay:=choices[i] in [1..6];
@@ -222,10 +232,12 @@ begin
   pausescr;
 end;
 
+{ Play the baseball lottery. }
 procedure baseball(gz:integer);
 var ig:array[1..9] of integer;
-    I,Total,CPUFinal,BPrize:integer;
+    I,Total,CPUFinal,BPrize:integer;  { Running total, Computer score, Baseball award }
 
+  { Award a baseball prize. }
   function bbprize(num:integer):integer;
   begin
     case num of
@@ -267,8 +279,9 @@ begin
   pausescr;
 end;
 
+{ Play the instant lottery. }
 procedure instantlotto;
-var bigbyte:byte; cost:array [1..3] of integer;
+var bigbyte:byte; cost:array [1..3] of integer;  { Draw result, Delivery charge }
 begin
   cost[1]:=value(getmsg('LTTC3K',''));
   cost[2]:=value(getmsg('LTTCGI',''));
@@ -296,18 +309,20 @@ begin
   until bigbyte=0;
 end;
 
+{ Run the nightly drawing. }
 procedure nightlotto;
-var uzer:userrec;
-    pick:pickitrec; uf:file of userrec;
-    pickfile:file of pickitrec;
-    tick:set of 1..42;
-    i,j,k,unum,numwin,nummat,fourwin,fivewin:integer;
-    tt:array[1..6] of integer;
+var uzer:userrec;  { Caller account }
+    pick:pickitrec; uf:file of userrec;  { Menu selection, File of caller accounts }
+    pickfile:file of pickitrec;  { File of pickit records }
+    tick:set of 1..42;  { Tick options }
+    i,j,k,unum,numwin,nummat,fourwin,fivewin:integer;  { Unum value, Winning count, Matching numbers, Winning combination }
+    tt:array[1..6] of integer;  { Transfer time }
     tmp:astr;
-    okeydokey,cool:boolean;
+    okeydokey,cool:boolean;  { Okeydokey flag, Cool flag }
 
+  { Process a winning entry. }
   function winner:boolean;
-  var i,counter:integer;
+  var i,counter:integer;  { Running count }
   begin
     counter:=0;
     for i:=1 to 6 do if thisuser.pickit[i] in tick then inc(counter);
@@ -422,14 +437,16 @@ begin
   close(uf);
 end;
 
+{ Play the number selection lottery. }
 procedure pickitlotto;
-var bigbyte,i,j:byte; k,gz:integer;
-    pick:pickitrec;
-    pickfile:file of pickitrec;
-    sure:boolean;
+var bigbyte,i,j:byte; k,gz:integer;  { Draw result }
+    pick:pickitrec;  { Menu selection }
+    pickfile:file of pickitrec;  { File of pickit records }
+    sure:boolean;  { Confirmation received }
 
+  { Report a winning play. }
   function verygood:boolean;
-  var okay:boolean; q:integer;
+  var okay:boolean; q:integer;  { Okay flag }
   begin
     okay:=FALSE;
     okay:=thisuser.pickit[i] in [1..42];
@@ -546,8 +563,9 @@ begin
   end;
 end;
 
+{ Offer the lottery games. }
 procedure lotto;
-var bigbyte:byte;
+var bigbyte:byte;  { Draw result }
 begin
   repeat
     prfmsg('LTMENU','');

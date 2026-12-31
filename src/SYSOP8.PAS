@@ -22,16 +22,18 @@ procedure boardedit;
 
 implementation
 
+{ Edit message areas. }
 procedure boardedit;
 const ltype:integer=1;
-var f1:file;
+var f1:file;  { Working binary file }
     s:string;
     i1,i2,ii,iii,iv,xx:integer;
     c:char;
-    abort,next,dude:boolean;
+    abort,next,dude:boolean;  { Cancellation requested, Skip to the next entry }
 
+  { Find an unused index number. }
   function newindexno:longint;
-  var brd:boardrec;
+  var brd:boardrec;  { Message area settings }
       i,j:integer;
   begin
     reset(bf);
@@ -44,6 +46,7 @@ var f1:file;
     newindexno:=j;
   end;
 
+  { Delete an area definition. }
   procedure bed(x:integer);
   var i,j:integer;
   begin
@@ -61,6 +64,7 @@ var f1:file;
     end;
   end;
 
+  { Insert an area definition. }
   procedure bei(x:integer);
   var i,j:integer;
   begin
@@ -103,8 +107,9 @@ var f1:file;
     end;
   end;
 
+  { Move an area in the list. }
   procedure bep(x,y:integer);
-  var tempboard:boardrec;
+  var tempboard:boardrec;  { Message area settings }
       i,j,k:integer;
   begin
 (*
@@ -143,6 +148,7 @@ var f1:file;
 
   end;
 
+  { Format the selected flag state. }
   function flagstate(mb:boardrec):string;
   var s:string;
   begin
@@ -155,6 +161,7 @@ var f1:file;
     flagstate:=s;
   end;
 
+  { Edit FidoNet flags. }
   function fidoflags(mb:boardrec):string;
   var s:string[9];
   begin
@@ -173,6 +180,7 @@ var f1:file;
     fidoflags:=s;
   end;
 
+  { Read a color attribute. }
   procedure incolor(msg:string; var i:byte);
   begin
     sprompt('^5^1Enter New '+msg+' Color ^9[^20^9-^29^9]: ^1');
@@ -181,11 +189,13 @@ var f1:file;
     if ((s<>'') and (s[1] in ['0'..'9'])) then i:=ord(s[1])-48;
   end;
 
+  { Read a network address. }
   function getaddr(zone,net,node,point:integer):string;
   begin
    getaddr:=cstr(zone)+':'+cstr(net)+'/'+cstr(node)+'.'+cstr(point);
   end;
 
+  { Read message area details. }
   procedure getbrdspec(var s:string);
   begin
     with memboard do
@@ -195,15 +205,16 @@ var f1:file;
       s:=fexpand(systat.msgpath+filename+'.MTX');
   end;
 
+  { Modify the selected area. }
   procedure bem;
-  var f:file;
-      dirinfo:searchrec;
-      anontemp:anontyp;
+  var f:file;  { Working binary file }
+      dirinfo:searchrec;  { DOS directory search result }
+      anontemp:anontyp;  { Anonymous posting choice }
       s,s1,s2,s3,tmp:string;
-      i,i1,i2,ii,xloaded,gi:integer;
+      i,i1,i2,ii,xloaded,gi:integer;  { Loaded entry number }
       c,c1:char;
       b:byte;
-      changed,err:boolean;
+      changed,err:boolean;  { Unsaved edits, I/O or processing error }
   begin
     sprompt('^5^1Begin Editing At Which ^9[^21^9-^2'+cstr(numboards)+'^9]: ^1'); inu(ii);
     c:=' '; xloaded:=-1;
@@ -547,6 +558,7 @@ var f1:file;
     end;
   end;
 
+  { Edit an individual area setting. }
   procedure bepi;
   var i,j:integer;
   begin
@@ -562,6 +574,7 @@ var f1:file;
     end;
   end;
 
+  { Select anonymous posting policy. }
   function anont(a:anontyp):string;
   begin
     case a of

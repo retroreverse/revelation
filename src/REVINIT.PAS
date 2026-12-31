@@ -26,12 +26,13 @@ const
 
 
 
+{ Process startup parameters. }
 Procedure InitParameters;
 Var
- ParamVal:Word;
+ ParamVal:Word;  { Command line option value }
  i:Integer;
- WorkStr:String;
- Param:Char;
+ WorkStr:String;  { Result of ParamStr }
+ Param:Char;  { Command line option }
 Begin
  exteventtime:=0;
  answerbaud:=0; quitafterdone:=FALSE; returna:=FALSE; nightly:=FALSE;
@@ -76,24 +77,26 @@ End;
         end;
 *)
 
+{ Initialize startup settings. }
 procedure initp1;
 var
 
-    f:ulfrec;
-    filv:text;
-    evf:file of eventrec;
+    f:ulfrec;  { File directory entry }
+    filv:text;  { Working text stream }
+    evf:file of eventrec;  { File of event records }
     (*fstringf:file of fstringrec;*)
-    NetworkF:File of NetworkRec;
-    fp:file;
-    wind:windowrec;
-    v:verbrec;
-    sx,sy,numread,count,i,UserTotal:integer;
-    npatch,bad:boolean;
-    xt:file of protrec;
+    NetworkF:File of NetworkRec;  { File of network records }
+    fp:file;  { Working binary file }
+    wind:windowrec;  { Saved text window }
+    v:verbrec;  { Extended file description }
+    sx,sy,numread,count,i,UserTotal:integer;  { Saved cursor position, Bytes or records read, Number of entries, Account count }
+    npatch,bad:boolean;  { Patch option }
+    xt:file of protrec;  { File of prot records }
     s,y,z:astr;
-    doorf:file of dooruserrec;
-    door:dooruserrec;
+    doorf:file of dooruserrec;  { File of dooruser records }
+    door:dooruserrec;  { Account data for the door }
 
+  { Open the startup message file. }
   procedure openwmsgs;
   begin
     openedyet:=TRUE;
@@ -101,6 +104,7 @@ var
     sx:=1; sy:=1;
   end;
 
+  { Write startup messages. }
   procedure wmsgs(s:astr);
   var x,y:integer;
   begin
@@ -112,6 +116,7 @@ var
     window(1,1,80,25); gotoxy(x,y);
   end;
 
+  { Read startup messages. }
   procedure inmsgs(sh:astr; var s:astr; len:integer);
   var x,y:integer;
   begin
@@ -124,14 +129,16 @@ var
     window(1,1,80,25); gotoxy(x,y);
   end;
 
+  { Check that the directory exists. }
   function existdir(fn:astr):boolean;
-  var srec:searchrec;
+  var srec:searchrec;  { DOS directory search result }
   begin
     while (fn[length(fn)]='\') do fn:=copy(fn,1,length(fn)-1);
     findfirst(fexpand(sqoutsp(fn)),anyfile,srec);
     existdir:=(doserror=0) and (srec.attr and directory=directory);
   end;
     
+  { Stop the operation and report the error. }
   procedure abend(s:astr);
   begin
     wmsgs('*'+s+'*  --  Aborting');
@@ -139,6 +146,7 @@ var
     halt(exiterrors);
   end;
 
+  { Check configured directories for invalid paths. }
   procedure findbadpaths;
   var s,s1,s2:astr;
       i:integer;
@@ -487,8 +495,9 @@ begin
   textbackground(0); textcolor(7); clrscr;
 end;
 
+{ Initialize the system. }
 procedure init;
-var rcode:integer;
+var rcode:integer;  { Process exit status }
     s:string[30];
 begin
   if (daynum(date)=0) then begin

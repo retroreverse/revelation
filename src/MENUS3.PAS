@@ -23,6 +23,7 @@ procedure dochangemenu(var done:boolean; var newmenucmd:astr;
 
 implementation
 
+{ Switch to the requested menu. }
 procedure dochangemenu(var done:boolean; var newmenucmd:astr;
                        c2:char; mstr:astr);
 var s,s1:astr;

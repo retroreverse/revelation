@@ -27,17 +27,19 @@ procedure readasw1(fn:astr);
 
 Implementation
 
+{ Collect responses to a form. }
 Procedure AskInfoform(InfoFormFile:String);
 Var
- InF,OutF1,OutF2:Text;
+ InF,OutF1,OutF2:Text;  { Working text stream }
  ps,ns,es:Astr;
- OutFName:String;
- ReadStr:String;
- ReadChar:Char;
- InputStr:String;
- InLenStr:String[2];
- InLen:Integer;
+ OutFName:String;  { Output filename }
+ ReadStr:String;  { Input line }
+ ReadChar:Char;  { Character read }
+ InputStr:String;  { Response text }
+ InLenStr:String[2];  { Response length }
+ InLen:Integer;  { Response length }
 
+ { Export form responses. }
  Procedure DumpInfoForm;   {* Move OutF1 (Temp File) to OutF2 (.ASW file) *}
  Begin
   If Hangup then Erase(OutF1)
@@ -121,19 +123,22 @@ Begin
 End;
 
 
+{ No action required for this format. }
 Procedure ShowInfoform(InfoFormFile:String);
 Begin
 
 End;
 
+{ Process a questionnaire. }
 procedure readq(filen:astr; infolevel:integer);
 const level0name:string='';
-var infile,outfile,outfile1:text;
-    outp,lin,s,mult,got,lastinp,ps,ns,es,infilename,outfilename:astr;
+var infile,outfile,outfile1:text;  { Working text stream, Output filename }
+    outp,lin,s,mult,got,lastinp,ps,ns,es,infilename,outfilename:astr;  { Outp text, Mult text, Previous response, Source path, Destination path }
     i:integer;
-    abort,next,plin:boolean;
+    abort,next,plin:boolean;  { Cancellation requested, Skip to the next entry, Plin flag }
     c:char;
 
+  { Jump to a script label. }
   procedure gotolabel(got:astr);
   var s:astr;
   begin
@@ -144,6 +149,7 @@ var infile,outfile,outfile1:text;
     until (eof(infile)) or (allcaps(s)=got);
   end;
 
+  { Write responses to a file. }
   procedure dumptofile;
   begin
       { output answers to *.ASW file, and delete temporary file }
@@ -318,13 +324,15 @@ begin
   printingfile:=FALSE;
 end;
 
+{ Read questionnaire responses. }
 procedure readasw(usern:integer; fn:astr);
-var qf:text;
-    user:userrec;
+var qf:text;  { Working text stream }
+    user:userrec;  { Caller account }
     qs,ps,ns,es:astr;
-    i,userntimes:integer;
-    abort,next,userfound,usernfound,ufo:boolean;
+    i,userntimes:integer;  { Number of submissions }
+    abort,next,userfound,usernfound,ufo:boolean;  { Loop control, cancellation and selection state }
 
+  { Check for an exact response match. }
   procedure exactmatch;
   begin
     reset(qf);
@@ -342,6 +350,7 @@ var qf:text;
     until (eof(qf)) or (userfound) or (abort);
   end;
 
+  { Compare a response with a caller name. }
   procedure usernmatch;
   begin
     prfmsg('MSCNOEM',cstr(userntimes));
@@ -408,9 +417,10 @@ begin
   end;
 end;
 
+{ Read questionnaire responses. }
 procedure readasw1(fn:astr);
-var ps,ns,es:astr;
-    usern:integer;
+var ps,ns,es:astr;  { Path component }
+    usern:integer;  { Account number }
 begin
   prfmsg('MSCRIFAH','');
   if (fn='') then begin

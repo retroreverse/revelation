@@ -20,17 +20,19 @@ procedure poflagfunc;
 implementation
 
 var
- changed:boolean;
- sys:systatrec;
- sf:file of systatrec;
+ changed:boolean;  { Unsaved edits }
+ sys:systatrec;  { System totals }
+ sf:file of systatrec;  { File of systat records }
 
 
+{ Display the current command prompt. }
 procedure drawprompt;
 begin
   movexy(3,19);
   sprompt(#3#1+'Select An Option: ');
 end;
 
+{ Move to the active field. }
 procedure movecursor(clr:boolean);
 begin
   movexy(21,19);
@@ -38,6 +40,7 @@ begin
   movexy(21,19);
 end;
 
+{ Paint the screen background. }
 procedure showbackground;
 begin
   cls;
@@ -63,6 +66,7 @@ begin
 end;
 
 
+{ Draw the initial editor screen. }
 procedure drawinitial(which:byte);
 var s:string;
 begin
@@ -250,9 +254,10 @@ begin
 end;
 
 
+{ Change the highlighted setting. }
 procedure modifyconfig(which:byte);
 var s:string;
-    jerk:boolean;
+    jerk:boolean;  { Argument to onoff }
 begin
   with sys do begin
     case which of
@@ -482,11 +487,13 @@ begin
   end;
 end;
 
+{ Run the configuration dialogue. }
 procedure doconfig;
 var c:char;
 
+  { Repaint the current display. }
   procedure redraw;
-  var count:integer;
+  var count:integer;  { Number of entries }
   begin
     changed:=FALSE;
     showbackground;
@@ -541,6 +548,7 @@ begin
 end;
 
 
+{ Configure access flag functions. }
 procedure poflagfunc;
 begin
 

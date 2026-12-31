@@ -43,6 +43,7 @@ implementation
 uses
   common, common1, common3, uedit;
 
+{ Display the caller's restriction flags. }
 procedure cpr(c1,c2:byte; u:userrec);
 var r:uflags;
 begin
@@ -57,6 +58,7 @@ begin
   end;
 end;
 
+{ Show upload and download totals. }
 procedure showudstats;
 begin
   commandline('U/L: '+cstr(thisuser.uploads)+'/'+cstr(trunc(thisuser.uk))+'k'+
@@ -64,11 +66,12 @@ begin
            ' File Points:' +cstr(thisuser.filepoints));
 end;
 
+{ Process local sysop hotkeys. }
 procedure skey1(c:char);
 var s:string[50];
     cz,i:integer;
-    cc:char;
-    b,savwantout:boolean;
+    cc:char;  { Command character }
+    b,savwantout:boolean;  { Saved wantout }
 begin
   case ord(c) of
     ALT_1..ALT_9:globat((ord(c)-ALT_1)+1);
@@ -379,25 +382,29 @@ begin
 	end;
 end;
 
+{ Save system statistics. }
 procedure SaveSystat;
-var systatf:file of systatrec;
+var systatf:file of systatrec;  { File of systat records }
 begin
   If Exist(Start_Dir+'\'+SoftwareFileName+'.DAT') then Assign(systatf,Start_Dir+'\'+SoftwareFileName+'.DAT')
 	Else Assign(systatf,GetEnv('REV')+'\'+SoftwareFileName+'.DAT');
   Reset(systatf); Write(systatf,systat); Close(systatf);
 end;
 
+{ Set a user access flag. }
 procedure setacch(c:char; b:boolean; var u:userrec);
 begin
   if (b) then if (not (tacch(c) in u.ac)) then acch(c,u);
   if (not b) then if (tacch(c) in u.ac) then acch(c,u);
 end;
 
+{ Shut down the serial port handler. }
 procedure remove_port;
 begin
   if (not localioonly) then com_deinstall;
 end;
 
+{ Initialize the communications port. }
 procedure openport(comport:byte; baud:longint; parity:char;
                    databits,stopbits:byte);
 begin
@@ -407,8 +414,9 @@ begin
   end;
 end;
 
+{ Initialize the communications port. }
 procedure iport;
-var anyerrors:word;
+var anyerrors:word;  { Errors encountered }
 begin
   if (not localioonly) then begin
     if (com_installed) then com_deinstall;
@@ -417,8 +425,9 @@ begin
   end;
 end;
 
+{ Prepare port handling for a game. }
 procedure gameport;
-var speed:longint;
+var speed:longint;  { Connection rate }
 begin
   if (not localioonly) then begin
     if (spd='KB') then speed:=modemr.maxbaud else speed:=value(spd);
@@ -427,11 +436,13 @@ begin
   end;
 end;
 
+{ Send one character to the port. }
 procedure sendcom1(c:char);
 begin
   if (not localioonly) then com_tx(c);
 end;
 
+{ Read one character from the port. }
 function recom1(var c:char):boolean;
 begin
   c:=#0;
@@ -444,13 +455,15 @@ begin
   end;
 end;
 
+{ Test terminal readiness. }
 procedure term_ready(ready_status:boolean);
-var mcr_value:byte;
+var mcr_value:byte;  { Modem control register }
 begin
   if (not localioonly) then
     if (ready_status) then com_raise_dtr else com_lower_dtr;
 end;
 
+{ Determine the window height. }
 function getwindysize(wind:integer):integer;
 begin
   case wind of
@@ -460,6 +473,7 @@ begin
   end;
 end;
 
+{ Check the active user panel. }
 procedure inuserwindow;
 begin
   if (cwindowon) then
@@ -469,9 +483,10 @@ begin
       window(1,1,80,25-getwindysize(systat.curwindow));
 end;
 
+{ Display the command line. }
 procedure commandline(s:string);
 var p,xx,yy:integer;
-    sx,sy,sz:byte;
+    sx,sy,sz:byte;  { Saved cursor position, Data length }
 begin
 {*}(*  if (not useron) then exit; *)
 
@@ -496,14 +511,16 @@ begin
   gotoxy(sx,sy); textattr:=sz;
 end;
 
+{ Erase a display line. }
 procedure clrline(y:integer);
 begin
   gotoxy(1,y); clreol;
 end;
 
+{ Clear the status window. }
 procedure sclearwindow;
-var wind:windowrec;
-    i,windysize:integer;
+var wind:windowrec;  { Saved text window }
+    i,windysize:integer;  { Result of getwindysize }
     x,y,z:byte;
 begin
   if ((not cwindowon) or (not useron) or (not systat.windowon)) then exit;
@@ -527,10 +544,11 @@ begin
   cursoron(TRUE);
 end;
 
+{ Switch the active status window. }
 procedure schangewindow(needcreate:boolean; newwind:integer);
-var wind:windowrec;
-    i,j,k,windysize,z:integer;
-    sx,sy,sz:byte;
+var wind:windowrec;  { Saved text window }
+    i,j,k,windysize,z:integer;  { Result of getwindysize }
+    sx,sy,sz:byte;  { Saved cursor position, Data length }
 begin
   if (((not useron) and (not needcreate)) or (not systat.windowon)) then exit;
 
@@ -573,6 +591,7 @@ begin
   if (systat.curwindow in [1,2]) then topscr;
 end;
 
+{ Clear the activity log window. }
 procedure blankzlog(var zz:zlogrec);
 var i:integer;
 begin
@@ -584,11 +603,13 @@ begin
   end;
 end;
 
+{ Format a right-aligned text field. }
 function mrnn(i,l:integer):string;
 begin
   mrnn:=mrn(cstr(i),l);
 end;
 
+{ Format a ratio as a percentage. }
 function ctp(t,b:longint):string;
 var s,s1:string[32];
     n:real;
@@ -602,12 +623,13 @@ begin
   ctp:=s+s1+'%';
 end;
 
+{ Refresh the top status panel. }
 procedure topscr;
-var zf:file of zlogrec;
+var zf:file of zlogrec;  { File of zlog records }
     zz:array[1..3] of zlogrec;
-    s,spe:string;
-    i,j,k,windysize:integer;
-    sx,sy,sz:byte;
+    s,spe:string;  { Result of connectspd }
+    i,j,k,windysize:integer;  { Result of getwindysize }
+    sx,sy,sz:byte;  { Saved cursor position, Data length }
     c:char;
 begin
   if ((usernum=0) or (not cwindowon) or (not useron)) then exit;
@@ -797,6 +819,7 @@ begin
   cursoron(TRUE);
 end;
 
+{ Position the status cursor. }
 procedure gotopx(i:integer; dy:integer);
 var y:integer;
 begin
@@ -806,11 +829,12 @@ begin
   gotoxy(i,y+dy);
 end;
 
+{ Check the remaining session time. }
 procedure tleft;
 var s:string[16];
-    lng:longint;
+    lng:longint;  { Data length }
     zz:integer;
-    sx,sy,sz:byte;
+    sx,sy,sz:byte;  { Saved cursor position, Data length }
 begin
   stsc;
   if ((usernum<>0) and (cwindowon) and (useron)) then begin
@@ -880,6 +904,7 @@ begin
   sde;
 end;
 
+{ Position the cursor for a status field. }
 procedure gp(i,j:integer);
 var x:integer;
 begin
@@ -898,14 +923,15 @@ begin
   if (i>0) then gotoxy(wherex+x,wherey);
 end;
 
+{ Switch the user information panel. }
 procedure changeuserdatawindow;
-var wind:windowrec;
+var wind:windowrec;  { Saved text window }
     s:string[39];
     oo,i{realsl,realdsl,}:integer;
     c:char;
-    sx,sy,ta:byte;
-    done,done1:boolean;
-    fakesopaxs:acstring;
+    sx,sy,ta:byte;  { Saved cursor position, Saved video attribute }
+    done,done1:boolean;  { Loop exit flag }
+    fakesopaxs:acstring;  { Result of systat.sop }
 
 
 begin
@@ -936,8 +962,9 @@ begin
 
 end;
 
+{ Load caller macros. }
 procedure readinmacros;
-var macrf:file of macrorec;
+var macrf:file of macrorec;  { File of macro records }
     i:integer;
 begin
   for i:=1 to 4 do macros.macro[i]:='';
@@ -957,9 +984,10 @@ begin
   end;
 end;
 
+{ Save the user file. }
 procedure saveuf;
-var savsl,savdsl:integer;
-    ufo:boolean;
+var savsl,savdsl:integer;  { Saved thisuser.sl, Saved thisuser.dsl }
+    ufo:boolean;  { User file was open }
 begin
   if ((realsl<>-1) and (realdsl<>-1)) then begin
     savsl:=thisuser.sl; savdsl:=thisuser.dsl;

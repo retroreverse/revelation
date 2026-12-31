@@ -31,6 +31,7 @@ Implementation
 
 Uses File2, File8, FSE;
 
+{ Read a string block. }
 Procedure BlockReadStr(Var F:File; Var S:String);
 Begin
   BlockRead(F,S[0],1);    { Filler Character }
@@ -40,6 +41,7 @@ Begin
   End;
 End;
 
+{ Write a string block. }
 Procedure BlockWriteStr(Var F:File; S:String);
 Var bb : Byte;
 Begin
@@ -49,9 +51,10 @@ Begin
   BlockWrite(F, s[1], Ord(s[0]));
 End;
 
+{ Export message data. }
 Procedure DumpMsg(MsgIdx:MsgIndexRec; InFileName, BoardFileName:String);
-Var InF   : Text;
-    InStr : String;
+Var InF   : Text;  { Stream for InFileName }
+    InStr : String;  { Source string }
 Begin
   If (InFileName = '') Then Exit;
   Assign(InF, InFileName);
@@ -81,6 +84,7 @@ Begin
   Close(MsgIdxF);
 End;
 
+{ Open message storage. }
 Procedure InitMsgFiles(FName:String);
 Begin
   FName := AllCaps(FName);
@@ -97,6 +101,7 @@ Begin
   Close(MsgTxtF);
 End;
 
+{ Clear the message index. }
 Procedure ClearMsgIdx(Var MsgIdx:MsgIndexRec);
 Var b : Byte;
 Begin
@@ -132,16 +137,18 @@ Begin
   End;
 End;
 
+{ Collect the text of a new message. }
 Function InputMsg(Var MsgIdx:MsgIndexRec; ForcedSubject:String) : Boolean;
-Var MsgFile     : Text;
-    MsgInfoFile : Text;
-    Subject     : String;
-    Upload      : Boolean;
+Var MsgFile     : Text;  { Working text stream }
+    MsgInfoFile : Text;  { Working text stream }
+    Subject     : String;  { Message subject }
+    Upload      : Boolean;  { Message supplied by upload }
 
+  { Receive message text from a file. }
   Procedure MsgUpload;
   Var
-    NoSpace,Ok,kabort,addbatch:boolean;
-    SourceFile:String;
+    NoSpace,Ok,kabort,addbatch:boolean;  { Insufficient space, Operation succeeded, Cancellation requested, Queue for batch transfer }
+    SourceFile:String;  { Field being edited }
   Begin
     If Exist('MSGTMP') then Erase(MsgFile);
     If ConnectSpd='KB' then begin
@@ -156,6 +163,7 @@ Var MsgFile     : Text;
   End;
 
 
+  { Initialize message entry. }
   Function DoFirst : Boolean;
   Begin
     DoFirst := FALSE;
@@ -193,6 +201,7 @@ Var MsgFile     : Text;
     End;
   End;
 
+  { Release message resources. }
   Procedure CleanUp;
   Begin
     If (Exist('MSGTMP')) then begin
@@ -211,6 +220,7 @@ Var MsgFile     : Text;
     End;
   End;
 
+  { Read a network address. }
   function getaddr(zone,net,node,point:integer):string;
   Var TempStr:string;
   begin
@@ -219,6 +229,7 @@ Var MsgFile     : Text;
     GetAddr:=TempStr;
   end;
 
+  { Obtain the message origin line. }
   function getorigin:string;
   var s:astr;
   begin
@@ -231,11 +242,12 @@ Var MsgFile     : Text;
   end;
 
 
+  { Collect the text of a new message. }
   Function InputMessage : Boolean;
-  Var OutFile : Text;
+  Var OutFile : Text;  { Output filename }
       s       : String;
       c       : Char;
-      saveit  : boolean;
+      saveit  : boolean;  { Saved it }
   Begin
     saveit:=true;
     InputMessage:=FALSE;
@@ -312,9 +324,10 @@ Begin
   End;
 End;
 
+{ Count messages in the area. }
 Function GetMsgTotal(Name1, Name2: String): LongInt;
-Var WorkTotal : LongInt;
-    MsgIdx    : MsgIndexRec;
+Var WorkTotal : LongInt;  { Running message count }
+    MsgIdx    : MsgIndexRec;  { Message index entry }
 Begin
   WorkTotal := 0;
 
@@ -331,11 +344,13 @@ Begin
   GetMsgTotal := WorkTotal;
 End;
 
+{ Check whether the message is new to the caller. }
 Function IsNewMsg(MsgIdx: MsgIndexRec): Boolean;
 Var l1,
     l2,
     l3     : LongInt;
 
+  { Shift a date component into its packed position. }
   Function zzzb(xx,yy: LongInt): LongInt;
   Begin
     xx:=xx shl yy;

@@ -1,3 +1,4 @@
+{ DOS commands and bulk uploads. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S+,V-}
 unit file5;
 
@@ -18,8 +19,9 @@ implementation
 uses archive;
 
 var
-  xword:array[1..9] of astr;
+  xword:array[1..9] of astr;  { Parsed command arguments }
 
+{ Split the command into arguments. }
 procedure parse(s:astr);
 var i,j,k:integer;
 begin
@@ -37,10 +39,12 @@ begin
   end;
 end;
 
+{ Process a DOS command. }
 procedure minidos;
-var curdir,s,s1:astr;
-    abort,next,done,restr,nocmd,nospace:boolean;
+var curdir,s,s1:astr;  { Current directory }
+    abort,next,done,restr,nocmd,nospace:boolean;  { Loop control, cancellation and selection state }
 
+  { Show the version information. }
   procedure versioninfo;
   Var
    i:integer;
@@ -72,15 +76,17 @@ var curdir,s,s1:astr;
     nl;
   end;
 
+  { Process a DOS command. }
   procedure docmd(cmd:astr);
-  var fi:file of byte;
-      f:file;
-      ps,ns,es,op,np:astr;
+  var fi:file of byte;  { File of byte records }
+      f:file;  { Working binary file }
+      ps,ns,es,op,np:astr;  { Original path }
       s1,s2,s3:astr;
-      numfiles,tsiz:longint;
-      retlevel,i,j:integer;
-      b,ok,wasrestr:boolean;
+      numfiles,tsiz:longint;  { File count, Transfer size }
+      retlevel,i,j:integer;  { DOS exit code }
+      b,ok,wasrestr:boolean;  { Operation succeeded, Original access restrictions }
 
+    { Check command restrictions. }
     function restr1:boolean;
     begin
       restr1:=restr;
@@ -447,19 +453,21 @@ begin
   chdir(start_dir);
 end;
 
+{ Import all eligible files. }
 procedure uploadall;
-var bn,savflistopt:integer;
-    abort,next,sall:boolean;
+var bn,savflistopt:integer;  { Board number, Saved flistopt }
+    abort,next,sall:boolean;  { Cancellation requested, Skip to the next entry, Include every file }
 
+  { Select files for upload. }
   procedure uploadfiles(b:integer; var abort,next:boolean);
-  var fi:file of byte;
-      f:ulfrec;
-      v:verbrec;
-      fn:astr;
-      convtime:real;
-      oldboard,tmp,pl,rn,gotpts,dump,i:integer;
+  var fi:file of byte;  { File of byte records }
+      f:ulfrec;  { File directory entry }
+      v:verbrec;  { Extended file description }
+      fn:astr;  { File name }
+      convtime:real;  { Time spent converting archives }
+      oldboard,tmp,pl,rn,gotpts,dump,i:integer;  { Previous selection to restore, File record position or block count, Record number, Points awarded }
       c:char;
-      wenttosys,ok,convt,firstone:boolean;
+      wenttosys,ok,convt,firstone:boolean;  { Argument to dodescrs, Operation succeeded, Conversion requested, First entry in the group }
   begin
     oldboard:=fileboard;
     firstone:=TRUE;

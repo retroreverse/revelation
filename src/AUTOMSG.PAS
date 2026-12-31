@@ -24,8 +24,9 @@ procedure wamsg;
 
 Implementation
 
+{ Display the current auto-message. }
 procedure readamsg;
-var filv:text;
+var filv:text;  { Stream for systat.TextPath }
     s:astr;
     i,j:integer;
 begin
@@ -62,13 +63,14 @@ begin
   end;
 end;
 
+{ Replace the public auto-message. }
 procedure wamsg;
-var filvar:text;
+var filvar:text;  { Stream for systat.TextPath }
     i,j:integer;
-    am:array[1..30] of astr;
+    am:array[1..30] of astr;  { Field being edited }
     n:astr;
     c:char;
-    abort,next:boolean;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
   if (ramsg in thisuser.ac) then
     prfmsg('AMRESTR','')

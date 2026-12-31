@@ -1,3 +1,4 @@
+{ Transfer limits, logging and protocol invocation. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S+,V-}
 unit file8;
 
@@ -15,6 +16,7 @@ implementation
 
 Uses file6;
 
+{ Sound the terminal bell. }
 procedure abeep;
 var a,b,c,i,j:integer;
 begin
@@ -37,10 +39,11 @@ begin
   end;
 end;
 
+{ Check the caller's download allowance. }
 function checkfileratio:integer;
 var i,r,t:real;
     j:integer;
-    badratio:boolean;
+    badratio:boolean;  { Transfer ratio exceeded }
 begin
   t:=thisuser.dk;
   if (numbatchfiles<>0) then
@@ -64,15 +67,16 @@ begin
   if (fbnoratio in memuboard.fbstat) then checkfileratio:=0;
 end;
 
+{ Add a file to the transfer queue. }
 procedure ymbadd(fname:astr);
 var t1,t2:real;
-    f:file of byte;
-    ff:ulfrec;
-    dt:datetimerec;
-    sof:longint;
+    f:file of byte;  { File of byte records }
+    ff:ulfrec;  { File directory entry }
+    dt:datetimerec;  { Calendar and clock fields }
+    sof:longint;  { File length }
     ior:word;
-    slrn,rn,pl,fblks:integer;
-    slfn:astr;
+    slrn,rn,pl,fblks:integer;  { Saved transfer log entry, Record number, File record position or block count, File block count }
+    slfn:astr;  { Saved transfer log entry }
 begin
   nl;
   fname:=sqoutsp(fname);
@@ -117,6 +121,7 @@ begin
   end else prfmsg('FBFDEXT','');
 end;
 
+{ Log the completed transfer. }
 procedure addtologupdown;
 var s:astr;
 begin
@@ -127,17 +132,18 @@ begin
   sysoplog(s);
 end;
 
+{ Send files through the selected protocol. }
 procedure send1(fn:astr; var dok,kabort:boolean);
-var f:text;
-    ff:file;
-    f1:ulfrec;
-    nfn,cp,slfn,s:astr;
-    st:real;
-    filsize:longint;
+var f:text;  { Working text stream }
+    ff:file;  { Working binary file }
+    f1:ulfrec;  { File directory entry }
+    nfn,cp,slfn,s:astr;  { Destination filename, Result of bproline1, Saved transfer log entry }
+    st:real;  { Timer sample }
+    filsize:longint;  { File size in bytes }
     dcode:word; { dos exit code }
-    p,i,sx,sy,t,pl,rn,slrn,errlevel:integer;
+    p,i,sx,sy,t,pl,rn,slrn,errlevel:integer;  { Saved cursor position, File record position or block count, Record number, Saved transfer log entry, Process exit status }
     g,c:char;
-    done1,foundit:boolean;
+    done1,foundit:boolean;  { Loop exit flag, Match located }
 begin
   done1:=FALSE;
   reset(xf);
@@ -220,13 +226,14 @@ begin
   end;
 end;
 
+{ Receive files through the selected protocol. }
 procedure receive1(fn:astr; msgupload,resumefile:boolean; var dok,kabort,addbatch:boolean);
-var cp,nfn,s:astr;
-    st:real;
-    filsize:longint;
-    p,i,t,fno,sx,sy,nof,errlevel:integer;
+var cp,nfn,s:astr;  { Result of bproline1, Destination filename }
+    st:real;  { Timer sample }
+    filsize:longint;  { File size in bytes }
+    p,i,t,fno,sx,sy,nof,errlevel:integer;  { Saved cursor position, Process exit status }
     c:char;
-    b,done1,foundit:boolean;
+    b,done1,foundit:boolean;  { Loop exit flag, Match located }
 begin
   done1:=FALSE;
   reset(xf);

@@ -1,3 +1,4 @@
+{ Upload and download processing. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S+,V-}
 unit file1;
 
@@ -34,8 +35,9 @@ implementation
 uses
   file0, file8, Msg1, archive, miscx, CfgLists;
 var
-  locbatup:boolean;
+  locbatup:boolean;  { Local batch upload }
 
+{ Process the requested download. }
 procedure dodl(fpneed:integer);   { Deducts File Points }
 begin
   prfmsg('FBDODL','');
@@ -49,6 +51,7 @@ begin
 	end;
 end;
 
+{ Accept an uploaded file. }
 procedure doul(pts:integer);     { Gives UL File Points }
 begin
   if (not aacs(systat.ulvalreq)) then begin
@@ -65,6 +68,7 @@ begin
       inc(thisuser.filepoints,pts);
 end;
 
+{ Show the caller file statistics. }
 procedure showuserfileinfo;      { Shows File Info (UL/DLs) }
 begin
   with thisuser do
@@ -72,10 +76,12 @@ begin
 						'k ³ D/L: '+cstr(downloads)+'/'+cstr(trunc(dk))+'k');
 end;
 
+{ Check whether the caller may download the file. }
 function okdl(f:ulfrec):boolean;   { Check if OK to DL File. Returns boolean }
 var s:astr;
 		b:boolean;
 
+	{ Format the configured hours. }
 	function phours(lotime,hitime:integer):astr;
 	begin
 		if (lotime<>hitime) then
@@ -83,6 +89,7 @@ var s:astr;
 							tch(cstr(hitime div 60))+':'+tch(cstr(hitime mod 60))
 	end;
 
+  { Report why the request cannot proceed. }
   procedure nope(msg,vars:string);
 	begin
     if (b) then prfmsg(msg,vars);
@@ -153,16 +160,17 @@ begin
 	okdl:=b;
 end;
 
+{ Process the requested download. }
 procedure dlx(f1:ulfrec; rn:integer; var abort:boolean);  { Single File DL / Called by DL }
-var u:userrec;
-		tooktime,xferstart,xferend:datetimerec;
-		ulffopenb4:boolean;
-		i,ii,tt,bar,s:astr;
-		rl,tooktime1:real;
-		cps,lng:longint;
-		inte,pl,z:integer;
+var u:userrec;  { Caller account }
+		tooktime,xferstart,xferend:datetimerec;  { Calendar and clock fields }
+		ulffopenb4:boolean;  { File directory was open }
+		i,ii,tt,bar,s:astr;  { Transfer time }
+		rl,tooktime1:real;  { Transfer time subtotal }
+		cps,lng:longint;  { Characters per second, Data length }
+		inte,pl,z:integer;  { Inte value, File record position or block count }
 		c:char;
-		next,ps,ok,tl:boolean;
+		next,ps,ok,tl:boolean;  { Skip to the next entry, Operation succeeded }
 begin
 	abort:=FALSE; next:=FALSE;
 
@@ -232,10 +240,11 @@ begin
 	end;
 end;
 
+{ Process the requested download. }
 procedure dl(fn:astr);        { Download a File using File NAME.}
-var pl,rn:integer;
-		f:ulfrec;
-		abort:boolean;
+var pl,rn:integer;  { File record position or block count, Record number }
+		f:ulfrec;  { File directory entry }
+		abort:boolean;  { Cancellation requested }
 begin
 	abort:=FALSE;
 	recno(fn,pl,rn);
@@ -253,12 +262,13 @@ begin
 	if (filerec(ulff).mode<>fmclosed) then close(ulff);
 end;
 
+{ Process the requested download. }
 procedure Idl(ForceFileName:string);   { Intelligent Batch or Single DL }
-var s,Fil:astr;
-		dok,dabort,abort:boolean;
-		pl:Integer;
-		f:UlfRec;
-		ulffopenb4:boolean;
+var s,Fil:astr;  { Numeric input }
+		dok,dabort,abort:boolean;  { Operation succeeded, Argument to send1, Cancellation requested }
+		pl:Integer;  { File record position or block count }
+		f:UlfRec;  { File directory entry }
+		ulffopenb4:boolean;  { File directory was open }
 begin
 		If (ForceFileName<>'') then send1(ForceFileName,dok,dabort) Else begin
       prfmsg('FBDLHDR','');
@@ -284,6 +294,7 @@ begin
 end;
 
 { Inputs Upload Descriptions (Only) }
+{ Collect file descriptions. }
 Procedure dodescrs(var f:ulfrec;              {* file record      *}
 									 var v:verbrec;             {* verbose description record *}
 									 var pl:integer;            {* # files in dir   *}
@@ -291,13 +302,14 @@ Procedure dodescrs(var f:ulfrec;              {* file record      *}
 									 LocalUpload:boolean;
 									 var dontprocede:boolean);  {Abort Upload?}
 Var
-	a,b,i,maxlen:integer;
-	isgif:boolean;
+	a,b,i,maxlen:integer;  { Field width limit }
+	isgif:boolean;  { GIF image detected }
 	s:string;
 
-	gifsig:astr;
+	gifsig:astr;  { GIF header signature }
 	x,y,c:word;
 
+ { Check for a local upload exit request. }
  Function exitcalled(check:string):boolean;
  Begin
   exitcalled:=FALSE;
@@ -476,8 +488,9 @@ Begin
 end;
 
 
+{ Store the file listing data. }
 procedure writefv2(f:ulfrec; v:verbrec);
-var vfo:boolean;
+var vfo:boolean;  { Extended description file was open }
 begin
   if (v.descr[1]<>#1#1#0#1#1) and (f.vpointer<>-1) then begin
     {$I-} reset(verbf); {$I+}
@@ -486,8 +499,9 @@ begin
   end;
 end;
 
+{ Store file listing information. }
 procedure writefv(rn:integer; f:ulfrec; v:verbrec);
-var vfo:boolean;
+var vfo:boolean;  { Extended description file was open }
 begin
 	{$I-} reset(ulff); {$I+}
   seek(ulff,rn);
@@ -499,11 +513,12 @@ begin
   if (filerec(ulff).mode<>fmclosed) then close(ulff);
 end;
 
+{ Create a file entry. }
 procedure newff(f:ulfrec; v:verbrec); {* ulff needs to be open before calling *}
-var i,pl:integer;
+var i,pl:integer;  { File record position or block count }
     fo:boolean;
-    f1:ulfrec;
-    fileit:file of ulfrec;
+    f1:ulfrec;  { File directory entry }
+    fileit:file of ulfrec;  { File of file entries }
 begin
   {$I-} reset(ulff); {$I+}
   seek(ulff,0); read(ulff,f1); pl:=f1.blocks;
@@ -545,8 +560,9 @@ begin
   if (filerec(ulff).mode<>fmclosed) then close(ulff);
 end;
 
+{ Process file directory data. }
 procedure doffstuff(var f:ulfrec; fn:astr; var gotpts:integer);  { Calculate Points to Award }
-var rfpts:real;
+var rfpts:real;  { File credit before rounding }
 begin
 	f.filename:=align(fn);
 	f.owner:=usernum;
@@ -575,16 +591,18 @@ end;
 { ARCSTUFF moved to ARCHIVE.PAS - Please Use Roadmap To Find It }
 
 { Search for Duplicate Uploads }
+{ Check file areas for a duplicate upload. }
 function searchfordups(completefn:astr):boolean;
-var ReadStr,wildfn,nearfn,s:astr;
+var ReadStr,wildfn,nearfn,s:astr;  { Input line, Wildcard pattern, Similar filename }
     i:integer;
     fcompleteacc,fcompletenoacc,fnearacc,fnearnoacc,
-    Ok,hadacc,b1,b2:boolean;
-    fi:Text;
+    Ok,hadacc,b1,b2:boolean;  { Operation succeeded, Prior access state }
+    fi:Text;  { Working text stream }
 
+	{ Search the selected file area. }
 	procedure searchb(b:integer; fn:astr; var hadacc,fcl,fnr:boolean);
-	var f:ulfrec;
-      oldboard,pl,rn:integer;
+	var f:ulfrec;  { File directory entry }
+      oldboard,pl,rn:integer;  { Previous selection to restore, File record position or block count, Record number }
   begin
     oldboard:=fileboard;
     hadacc:=fbaseac(b); { loads in memuboard }
@@ -677,19 +695,20 @@ end;
 
 
 { Upload Files }
+{ Accept an uploaded file. }
 procedure ul(var abort:boolean; fn:astr; var addbatch:boolean);
-var baf:text;
-    fi:file of byte;
-    f,f1:ulfrec;
-    wind:windowrec;
-    v:verbrec;
+var baf:text;  { Working text stream }
+    fi:file of byte;  { File of byte records }
+    f,f1:ulfrec;  { File directory entry }
+    wind:windowrec;  { Saved text window }
+    v:verbrec;  { Extended file description }
     s:astr;
-		xferstart,xferend,tooktime,ulrefundgot1,convtime1:datetimerec;
-    ulrefundgot,convtime,rfpts,tooktime1:real;
-    cps,lng,origblocks:longint;
-    x,rn,pl,cc,oldboard,np,sx,sy,gotpts:integer;
+		xferstart,xferend,tooktime,ulrefundgot1,convtime1:datetimerec;  { Calendar and clock fields }
+    ulrefundgot,convtime,rfpts,tooktime1:real;  { Time credited for upload, Time spent converting archives, File credit before rounding, Transfer time subtotal }
+    cps,lng,origblocks:longint;  { Characters per second, Data length, Original block count }
+    x,rn,pl,cc,oldboard,np,sx,sy,gotpts:integer;  { Record number, File record position or block count, Command character, Previous selection to restore, Saved cursor position, Points awarded }
     c:char;
-    uls,ok,kabort,convt,aexists,resumefile,wenttosysop,offline:boolean;
+    uls,ok,kabort,convt,aexists,resumefile,wenttosysop,offline:boolean;  { Loop control, cancellation and selection state }
 begin
 	oldboard:=fileboard;
   fiscan(pl);
@@ -975,11 +994,12 @@ begin
 	if (filerec(ulff).mode<>fmclosed) then close(ulff);
 end;
 
+{ Accept an uploaded file. }
 procedure iul;
 var s:astr;
-    pl:integer;
+    pl:integer;  { File record position or block count }
     c:char;
-    abort,done,addbatch:boolean;
+    abort,done,addbatch:boolean;  { Cancellation requested, Loop exit flag, Queue for batch transfer }
 begin
 	loaduboard(fileboard);
 	fiscan(pl);
@@ -1015,21 +1035,24 @@ begin
 	until (done) or (hangup);
 end;
 
+{ List available file areas. }
 procedure fbaselist;
-var AreaFileName,Header1,Header2,Header3,Header4,Footer1,Footer2,Body,s,s1,os:astr;
-		TotFiles,nd,b,b2,i:integer;
-    abort,next,acc:boolean;
-    AreaListF:text;
-    f:ulfrec;
+var AreaFileName,Header1,Header2,Header3,Header4,Footer1,Footer2,Body,s,s1,os:astr;  { Area list filename, Header1 text, Header2 text, Header3 text, Header4 text, Footer1 text, Footer2 text, Body text, Original string }
+		TotFiles,nd,b,b2,i:integer;  { Total files }
+    abort,next,acc:boolean;  { Cancellation requested, Skip to the next entry }
+    AreaListF:text;  { Working text stream }
+    f:ulfrec;  { File directory entry }
 
 
+{ List the available areas. }
 Procedure AreaList;
 Var
-	Acc,Abort,Next,FoundFile:Boolean;
-	InF:Text;
-	AreaFile,Temp,Work:String;
-  BoardNum:String[5];
+	Acc,Abort,Next,FoundFile:Boolean;  { Cancellation requested, Skip to the next entry, Match located }
+	InF:Text;  { Working text stream }
+	AreaFile,Temp,Work:String;  { Area file text, Work text }
+  BoardNum:String[5];  { Area number }
 
+	{ Format a Boolean as yes or no. }
 	Function YesNo(InBoo:Boolean):String;
   Begin
 		If InBoo then YesNo:='Yes' Else YesNo:='No ';
@@ -1116,9 +1139,10 @@ begin
   If (nd=0) then prfmsg('FBNOBASE','');
 end;
 
+{ Handle a download outside the file listing. }
 procedure unlisted_download(s:astr);
-var dok,kabort:boolean;
-		pl,oldnumbatchfiles,oldfileboard:integer;
+var dok,kabort:boolean;  { Operation succeeded, Cancellation requested }
+		pl,oldnumbatchfiles,oldfileboard:integer;  { File record position or block count, Saved numbatchfiles, Previous selection to restore }
 begin
   if (s<>'') then begin
     if (not exist(s)) then prfmsg('FBNOFILE','')
@@ -1134,6 +1158,7 @@ begin
 	end;
 end;
 
+{ Handle a download outside the file listing. }
 procedure do_unlisted_download;
 var s:astr;
 begin
@@ -1141,9 +1166,10 @@ begin
 	unlisted_download(s);
 end;
 
+{ Allocate a description pointer. }
 function nfvpointer:longint;
 var i,x:integer;
-    v:verbrec;
+    v:verbrec;  { Extended file description }
 begin
   {$I-} reset(verbf); {$I+}
 	x:=filesize(verbf);
@@ -1155,15 +1181,16 @@ begin
   nfvpointer:=x;
 end;
 
+{ Handle a new caller upload. }
 procedure newuserupload(var descript:astr; var fname:astr);
 var
-	ulf:file of ulrec;
-  f:ulfrec;
-  convtime:real;
-	abort,uls,convt,addbatch,heisdone,ok,wenttosysop,resumefile,kabort:boolean;
-  np,x,rn,pl,gotpts,dump:integer;
+	ulf:file of ulrec;  { File of file areas }
+  f:ulfrec;  { File directory entry }
+  convtime:real;  { Time spent converting archives }
+	abort,uls,convt,addbatch,heisdone,ok,wenttosysop,resumefile,kabort:boolean;  { Loop control, cancellation and selection state }
+  np,x,rn,pl,gotpts,dump:integer;  { Record number, File record position or block count, Points awarded }
   s:astr;
-  v:verbrec;
+  v:verbrec;  { Extended file description }
 begin
   abort:=false;
   addbatch:=false;
@@ -1230,16 +1257,17 @@ begin
   until heisdone or hangup;
 end;
 
+{ Extract the description from FILE_ID.DIZ. }
 Procedure FILE_ID_DIZ(fn:astr;IsBatchUL:Boolean;var v:verbrec;var f:ulfrec);
 var
-  tempv:verbrec;
-  diz:text;
-  dizstr:string[80];
-	dizcnt:byte;
+  tempv:verbrec;  { Extended file description }
+  diz:text;  { Stream for WorkPath }
+  dizstr:string[80];  { Embedded file description }
+	dizcnt:byte;  { Loop index }
   dump:integer;
-  abort:boolean;
-	next,done,tempok:boolean;
-	OldPointerExists:boolean;
+  abort:boolean;  { Cancellation requested }
+	next,done,tempok:boolean;  { Skip to the next entry, Loop exit flag, Argument to arcdecomp }
+	OldPointerExists:boolean;  { Saved pointer exists }
 
 begin
 

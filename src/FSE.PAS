@@ -26,8 +26,9 @@ type
    msgptrtype=^msgstruct;
    msgstruct=array[1..819] of string[79];  {819 Lines Max In This Editor}
 var
-  msg:msgptrtype;
+  msg:msgptrtype;  { Message header }
 
+{ Edit message text in full-screen mode. }
 function ansireedit(maxli:integer):boolean;
 var
   curline:integer;    {Current Line}
@@ -39,24 +40,27 @@ var
   helptoggle:boolean; {Help or not??????}
   abort:boolean;      {Abort Message?}
   msgdone:boolean;    {Finished with message?}
-  insstr,tovstr,insxy:string;
+  insstr,tovstr,insxy:string;  { Insstr text, Tovstr text, Insxy text }
 
 {********************Screen Control Stuff**********************************}
 
+  { Move the ANSI cursor. }
   procedure gotoansixy(newx,newy:integer);
   begin
     fastwrite('['+cstr(newy)+';'+cstr(newx)+'H');   {Send GOTOXY ansi sequence}
   end;
 
+  { Draw the insert mode indicator. }
   procedure insertdraw;
   {This procedure outputs what mode we are in (INSERT or TYPEOVER)}
-  var insertstg:string;
+  var insertstg:string;  { Result of insstr }
   begin
     if insertmode then insertstg:=insstr else insertstg:=tovstr;
     if helptoggle then fastwrite('['+insxy+'H'+insertstg);
     gotoansixy(x,y);
   end;
 
+  { Display the editor heading. }
   procedure headit;
   {This procedure writes out the message header}
   begin
@@ -65,12 +69,14 @@ var
     cl(4);
   end;
 
+  { Clear the message window. }
   procedure clrmsgarea;
   begin
     headit;                     {Clear the screen and Write the message header}
     gotoansixy(1,topscrline);   {Set current screen position}
   end;
 
+  { Repaint the current display. }
   Procedure redraw;       {Full Redraw Of Text}
   var
     i,z:integer;
@@ -95,6 +101,7 @@ var
     gotoansixy(x,y);              {Reposition The Cursor}
   end;
 
+  { Redraw affected lines. }
   procedure partredraw;     {Partial Redraw of Text Starting At Current Line}
   var
     i,z:integer;
@@ -117,6 +124,7 @@ var
     gotoansixy(x,y);
   end;
 
+  { Repaint the active line. }
   procedure redrawcurline(part:boolean);
   {If part is TRUE then this will redraw the current line from the current
   x value.  Otherwise it will redraw the entire line.}
@@ -130,14 +138,16 @@ var
 {******************************End of Screen Control Stuff*********************}
 
 {********************Quoting Procedures************************************}
+  { Select text to quote from the original message. }
   procedure doquote;
-  var f:text;
+  var f:text;  { Working text stream }
       t1:integer;
       s,z:string;
-      done:boolean;
-      quoteli:integer;
+      done:boolean;  { Loop exit flag }
+      quoteli:integer;  { Line selected for quoting }
       c1:char;
 
+    { Open the text available for quoting. }
     procedure openquotefile;
     begin
       done:=FALSE;
@@ -146,6 +156,7 @@ var
       if (ioresult<>0) then done:=TRUE;
     end;
 
+    { Read the next quotation line. }
     procedure readquoteline;
     begin
       if eof(f) then done:=TRUE else begin
@@ -154,6 +165,7 @@ var
       end;
     end;
 
+    { Seek to a line of quoted text. }
     procedure gotoquoteline(b:boolean);
     begin
       if (b) then begin
@@ -233,21 +245,23 @@ var
       end;
     end;
 
+  { Select quotations in the full-screen viewer. }
   procedure fsq;  {Full Screen Quoting}
   type
     quotewhatptr=^quotewhatptrtype;
     quotewhatptrtype=array [1..819] of boolean;
 
   var
-    f:text;
-    fsqpt:msgptrtype;
-    quotewhatpt:quotewhatptr;
-    i,amtfsqlines:integer;
+    f:text;  { Working text stream }
+    fsqpt:msgptrtype;  { Quote selection position }
+    quotewhatpt:quotewhatptr;  { Current quote position }
+    i,amtfsqlines:integer;  { Available quote lines }
     fsqcurline,fsqtopline,
-    fsqy:integer;
-    fsqdone,fsqabort:boolean;
+    fsqy:integer;  { Quote window row }
+    fsqdone,fsqabort:boolean;  { Leave quotation mode }
 
 
+  { Redraw the quotation window. }
   Procedure fsqredraw;       {Full Redraw Of Text}
   var
     i,z:integer;
@@ -274,6 +288,7 @@ var
     gotoansixy(1,fsqy);              {Reposition The Cursor}
   end;
 
+  { Draw the quotation heading. }
   procedure fsqhead;
   {This procedure writes out the FSQ header}
   begin
@@ -281,6 +296,7 @@ var
     cl(4);
   end;
 
+  { Move down one screen. }
   procedure fsqpagedn(downline:boolean);
   {If downline is true then you have already incremented curline, so we must
    set the topline # to the current line, and do a redraw.  Otherwise
@@ -304,6 +320,7 @@ var
     end;
   end;
 
+  { Move up one screen. }
   procedure fsqpageup(upline:boolean);
   {If upline is true then we have already decremented curline, so we
   calculate the top of the previous page and then redraw leaving
@@ -328,10 +345,11 @@ var
     end;
   end;
 
+  { Move up one line. }
   procedure fsqupline;
   {This goes up a line in the text, it pages up if necessary}
   var
-    len,b:integer;
+    len,b:integer;  { Data length }
   begin
     if fsqcurline>1 then begin
       dec(fsqcurline);
@@ -343,12 +361,13 @@ var
     end;
   end;
 
+  { Move down one line. }
   procedure fsqdownline;
   {This goes down a line in text, it pages if necessary as well.  Also
   if the current line is the last line, it will create another line
   and put you on it at the first char (x=1).}
   var
-    len:integer;
+    len:integer;  { Data length }
   begin
     if fsqcurline<amtfsqlines then begin
       inc(fsqcurline);
@@ -363,10 +382,11 @@ var
     end;
   end;
 
+  { Handle escape from the editor. }
   procedure userescape;
   {Handles the user Escape Ansi Sequences, like their arrow keys}
   var k:char;
-      where:boolean;
+      where:boolean;  { Current location }
   begin
     repeat
       k:=gimmekey(where);
@@ -377,6 +397,7 @@ var
     until (K<>'[') or hangup;
   end;
 
+  { Select lines for insertion. }
   procedure fsqselect;
   {This procedure handles the SPACE BAR}
   var k:char;
@@ -396,10 +417,11 @@ var
     gotoansixy(1,fsqy);
   end;
 
+  { Process a quotation viewer key. }
   procedure fsqprocesskey;
   {This procedure gets the keys and decides what to do}
   var k:char;
-      where:boolean;
+      where:boolean;  { Current location }
   begin
     k:=gimmekey2(where);
     if (k=#0) and not where then begin
@@ -474,16 +496,18 @@ var
 {**********************End Of Quoting Stuff********************************}
 
 {********************Importing Procedures************************************}
+  { Import text into the message. }
   procedure doimport;
-  var f:text;
+  var f:text;  { Working text stream }
       t1:integer;
       s:string;
-      done:boolean;
-      importli:integer;
+      done:boolean;  { Loop exit flag }
+      importli:integer;  { Imported line number }
       c1:char;
 
+    { Open the import source. }
     procedure openimportfile;
-    var g,z:string; gl:integer; over:byte;
+    var g,z:string; gl:integer; over:byte;  { Loop index }
     begin
       done:=FALSE;
       z:=getmsg('FSEFNTI',''); sprompt(z);
@@ -496,6 +520,7 @@ var
       end else done:=TRUE;
     end;
 
+    { Read one imported line. }
     procedure readimportline;
     begin
       if eof(f) then done:=TRUE else begin
@@ -504,6 +529,7 @@ var
       end;
     end;
 
+    { Seek to an import line. }
     procedure gotoimportline(b:boolean);
     begin
       if (b) then begin
@@ -553,6 +579,7 @@ var
     end;
 {**********************End Of Importing Stuff********************************}
 
+  { Move down one screen. }
   procedure pagedn(downline:boolean);
   {If downline is true then you have already incremented curline, so we must
    set the topline # to the current line, and do a redraw.  Otherwise
@@ -578,6 +605,7 @@ var
     end;
   end;
 
+  { Move up one screen. }
   procedure pageup(upline:boolean);
   {If upline is true then we have already decremented curline, so we
   calculate the top of the previous page and then redraw leaving
@@ -602,10 +630,11 @@ var
     end;
   end;
 
+  { Move up one line. }
   procedure upline;
   {This goes up a line in the text, it pages up if necessary}
   var
-    len,b:integer;
+    len,b:integer;  { Data length }
   begin
     if curline>1 then begin
       dec(curline);
@@ -618,12 +647,13 @@ var
     end;
   end;
 
+  { Move down one line. }
   procedure downline;
   {This goes down a line in text, it pages if necessary as well.  Also
   if the current line is the last line, it will create another line
   and put you on it at the first char (x=1).}
   var
-    len:integer;
+    len:integer;  { Data length }
   begin
     if curline<maxli then begin
       inc(curline);
@@ -640,6 +670,7 @@ var
     end;
   end;
 
+  { Move the cursor one column right. }
   procedure fowrd;
   {This procedure handles the right arrow key, going down a line if
    necassary}
@@ -654,6 +685,7 @@ var
       end;
   end;
 
+  { Move the cursor one column left. }
   procedure back;
   {This procedure handles the left arrow key, going up a line if necessary}
   begin
@@ -668,6 +700,7 @@ var
     end;
   end;
 
+  { Switch insert mode. }
   procedure toggleins;
   {This procedure Toggles Insertmode/TypeOver mode}
   begin
@@ -677,6 +710,7 @@ var
   end;
 
 
+  { Remove the current line. }
   procedure deleteline;
   {This procedure deletes a line from the body of text}
   var
@@ -691,6 +725,7 @@ var
     partredraw;
   end;
 
+  { Insert a blank line. }
   procedure insertline;
   {This procedure inserts a line into the body of text}
   var i:integer;
@@ -704,6 +739,7 @@ var
     redraw;            {Needs A Full Redraw}
   end;
 
+  { Move to the start of the line. }
   procedure beginline;
   {This function goes to the beginning of the line}
   begin
@@ -711,6 +747,7 @@ var
     gotoansixy(x,y);    {Goto the new location}
   end;
 
+  { Move to the end of the line. }
   procedure endline;
   {This function goes to the end of the line}
   begin
@@ -718,11 +755,12 @@ var
     gotoansixy(x,y);
   end;
 
+  { Combine adjacent lines. }
   procedure joinlines;
   {This procedure joins two lines and wordwraps if necessary.  Curline Is
   The First Line of The Joining, and The Next Line Will Be added To IT}
   var
-    len,i:integer;
+    len,i:integer;  { Data length }
     temp1,         {MSG^[CURLINE]}
     temp2:string;  {MSG^[CURLINE+1]}
   begin
@@ -772,6 +810,7 @@ var
     end;
   end;
 
+  { Erase text through the end of the line. }
   procedure deleteeol;
   {This procedure deletes all text from the current x position to the end
   of the line}
@@ -780,6 +819,7 @@ var
     delete(msg^[curline],x,length(msg^[curline])-x+1);
   end;
 
+  { Move to the preceding word. }
   procedure wordleft;   {Goes To the beginning of the current word if
                          we are not at the beginning otherwise it goes
                          to the word before this one}
@@ -792,6 +832,7 @@ var
     gotoansixy(x,y);
   end;
 
+  { Move to the following word. }
   procedure wordright;  {Goes to the first CHAR of the Next Word}
   var i:integer;
   begin
@@ -801,6 +842,7 @@ var
     gotoansixy(x,y);
   end;
 
+  { Delete a word. }
   procedure worddel;
   {Deletes the current word if we are at the beginning of it}
   var
@@ -815,10 +857,11 @@ var
     end;
   end;
 
+  { Delete the character at the cursor. }
   procedure del;
   {Handles The Del Key}
   var i,t:integer;
-      len:integer;
+      len:integer;  { Data length }
   begin
     if length(msg^[curline])>0 then delete(msg^[curline],x,1);
     if (x<=1) and (length(msg^[curline])=0) then begin
@@ -829,10 +872,11 @@ var
         if (x>=length(msg^[curline])+1) then joinlines;
   end;
 
+  { Erase the preceding character. }
   procedure bkspace;
   {Handles The BackSpace Key}
   var t:integer;
-      joined:boolean;
+      joined:boolean;  { Lines merged }
   begin
     t:=0;
     joined:=false;
@@ -869,6 +913,7 @@ var
         end;
   end;
   
+  { Advance to the next tab stop. }
   Procedure Tab;
   {Puts 5 spaces into the line of text, a TAB}
   var s:astr;
@@ -886,9 +931,10 @@ var
     end;
   end;
 
+  { Display editor commands. }
   procedure help;
   {This procedure gets Help}
-  var where:boolean;
+  var where:boolean;  { Current location }
   begin
     cls;
     printfile(systat.textpath+'FSECMD.ANS');
@@ -896,8 +942,10 @@ var
     if upcase(gimmekey(where))<>'b' then begin clrmsgarea; redraw; end;
   end;
 
+  { Handle editor commands. }
   procedure commands;
 
+    { Ask for confirmation. }
     function youaresure:boolean;
     begin
       youaresure:=false;
@@ -906,12 +954,14 @@ var
       abort:=false;
     end;
 
+    { Save the message. }
     procedure savemes;
     begin
       msgdone:=true;
       save:=true;
     end;
 
+    { Cancel message editing. }
     procedure abortmes;
     begin
       if youaresure then begin
@@ -922,7 +972,7 @@ var
     end;
 
   var k:char;
-      input:string;
+      input:string;  { Input buffer }
   begin
     abort:=false;
     fastwrite('['+cstr(topscrline-1)+';1H');
@@ -947,10 +997,11 @@ var
   end;
 
 
+  { Handle escape from the editor. }
   procedure userescape;
   {Handles the user Escape Ansi Sequences, like their arrow keys}
   var k:char;
-      where:boolean;
+      where:boolean;  { Current location }
   begin
     repeat
       k:=gimmekey(where);
@@ -965,6 +1016,7 @@ var
     until (K<>'[') or hangup;
   end;
 
+  { Advance to the next line. }
   procedure crlf;
   {This procedure handles the ENTER key}
   var k:char;
@@ -1011,12 +1063,13 @@ var
     end;
   end;
 
+  { Process a typed character. }
   procedure letterkey(ch:char);
   {This procedure handles characters, it wordwraps, inserts, pages, you name
   it.}
   var
-    len,i,b,t:integer;
-    newpage,nooutkey:boolean;
+    len,i,b,t:integer;  { Data length }
+    newpage,nooutkey:boolean;  { Page changed, Nooutkey flag }
   begin
     inc(x);
     newpage:=false;
@@ -1070,10 +1123,11 @@ var
     end else if not nooutkey then outkey(ch);             {Output the key}
   end;
 
+  { Dispatch an editor keystroke. }
   procedure processkey;
   {This procedure gets the keys and decides what to do}
   var k:char;
-      where:boolean;
+      where:boolean;  { Current location }
   begin
     abort:=false;
     k:=gimmekey2(where);

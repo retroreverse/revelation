@@ -24,15 +24,16 @@ procedure userconfig(var user:userrec);
 implementation
 
 
+{ List caller accounts. }
 Procedure UserList(ListInfo:string; MsgAccess:Boolean);
 Var
- u:userrec; UserF1:file of userrec;
- TotalLD,UserCount,UserTotal:integer;
- Abort,Next,FoundFile:Boolean;
- InF:Text;
- Temp,Work:String;
- Security:astr;
- UseSL,UseDSL:String;
+ u:userrec; UserF1:file of userrec;  { Caller account, File of caller accounts }
+ TotalLD,UserCount,UserTotal:integer;  { Total ld value, Number of accounts, Account count }
+ Abort,Next,FoundFile:Boolean;  { Cancellation requested, Skip to the next entry, Match located }
+ InF:Text;  { Stream for ListInfo }
+ Temp,Work:String;  { Result of Temp }
+ Security:astr;  { Account access level }
+ UseSL,UseDSL:String;  { Argument to ReplaceCode }
 
 Begin
  Abort:=False;
@@ -99,25 +100,29 @@ Begin
  prfmsg('UCFULSTB',cstr(usertotal)+'~'+cstr(totalld));
 End;
 
+{ Edit caller macros. }
 procedure macroedit;
 begin
   cls;
   mmacro;
 end;
 
+{ Set initial account options. }
 Procedure SetupNewUser(Var User:UserRec);
 Var
- InF:Text;
- InFName : String;
- ReadChar:Char;
- CommandStr:String[2];
+ InF:Text;  { Working text stream }
+ InFName : String;  { Input filename }
+ ReadChar:Char;  { Character read }
+ CommandStr:String[2];  { Entered command }
 
+ { Read the selected setting. }
  Procedure GetIt(Which:Byte);
  Var
-  InS:String;
+  InS:String;  { Insert mode enabled }
   c:Char;
   i:Integer;
 
+	{ Prompt for a yes or no setting. }
 	Function DoYN:Boolean;
   Begin
    Repeat
@@ -308,19 +313,22 @@ Begin   {Procedure SetupNewUser}
  End;
 End;   {Procedure SetupNewUser}
 
+{ Edit account settings. }
 Procedure ConfigureUser(Var User:UserRec);
 Var
- InF:Text;
- InFName : String;
- ReadChar:Char;
- CommandStr:String[2];
+ InF:Text;  { Working text stream }
+ InFName : String;  { Input filename }
+ ReadChar:Char;  { Character read }
+ CommandStr:String[2];  { Entered command }
 
+ { Read the selected setting. }
  Procedure GetIt(Which:Byte);
  Var
-  InS:String;
+  InS:String;  { Insert mode enabled }
   c:Char;
   i:Integer;
 
+  { Prompt for a yes or no setting. }
   Function DoYN:Boolean;
   Begin
    Repeat
@@ -479,11 +487,13 @@ Begin   {Procedure SetupNewUser}
 End;   {Procedure ConfigureUser}
 
 
+{ Run the preferences menu. }
 procedure userconfig(var user:userrec);
 var
  c:char;
- redraw:boolean;
+ redraw:boolean;  { Refresh required }
 
+ { Clear the command line. }
  procedure clrcommand;
  var
   i:integer;
@@ -493,14 +503,16 @@ var
   movexy(40,14);
  end;
 
+ { Handle the selected command. }
  procedure command;
  begin
   clrcommand;
   prfmsg('UCFEPMT','');
  end;
 
+ { Edit the user note. }
  procedure noteedit;
- var note:string[30];
+ var note:string[30];  { Field being edited }
  begin
    cls; note:='';
    printf('EDITNOTE');
@@ -511,6 +523,7 @@ var
    redraw:=TRUE;
  end;
 
+ { Edit caller macros. }
  procedure macroedit;
  begin
   cls;
@@ -518,11 +531,13 @@ var
   redraw:=TRUE;
  end;
 
+ { Change the caller's password. }
  procedure changepass;
  var
   i:integer;
   s,t:astr;
 
+ { Read password input. }
  function inputpass(prm:string):string;
  var
   tmp:string;
@@ -555,12 +570,13 @@ var
    command;
  end;
 
+ { Toggle the selected option. }
  procedure toggleopt(which:byte);
  var
   s:string;
   i:integer;
-  u:userrec;
-  b,ufo:boolean;
+  u:userrec;  { Caller account }
+  b,ufo:boolean;  { User file was open }
 
  begin
  cl(5);
@@ -670,7 +686,9 @@ var
  end;
 
 
+{ Draw the preferences screen. }
 procedure drawconfig;
+ { Show current settings. }
  procedure drawcfg;
  var
   tempstr:string;

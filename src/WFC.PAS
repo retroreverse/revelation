@@ -41,20 +41,21 @@ Procedure WaitForCall(HangupFirst:boolean);
 Implementation
 
 Var
- Exiting,blankmenunow:boolean;
- lastkeypress:datetimerec;
+ Exiting,blankmenunow:boolean;  { Loop exit flag, Request screen blanking }
+ lastkeypress:datetimerec;  { Time of last keypress }
  Done:Boolean;  {For TopBar}
- dump:integer;
+ dump:integer;  { Discarded result }
 
 Const
  Selections:Array[1..5] of Byte=(1,1,1,1,1);
 
+{ Send a modem command. }
 Function SendToModem(CommandString:string):boolean;
 Var
  i:integer;
- InChar:char;
- modemecho:boolean;
- workstring:string;
+ InChar:char;  { Input character }
+ modemecho:boolean;  { Modem echoes commands }
+ workstring:string;  { Result of CommandString }
 
 Begin
  WorkString:=CommandString;
@@ -89,14 +90,16 @@ Begin
 
 End;  {End Function SendToModem}
 
+{ Disconnect the modem. }
 Function HangupLine:boolean;
 Var
- Success:boolean;
- Tries:integer;
- InChar:char;
- ResultReturn:string;
- ETime:real;
+ Success:boolean;  { Operation succeeded }
+ Tries:integer;  { Attempt count }
+ InChar:char;  { Input character }
+ ResultReturn:string;  { Modem response }
+ ETime:real;  { Elapsed time }
 
+ { Control the modem's data terminal ready signal. }
  Procedure DoDTR;
  Begin
   Com_Lower_DTR;
@@ -138,9 +141,10 @@ Begin
 End;  {End Function HangupLine}
 
 
+{ Initialize waiting screen state. }
 Procedure InitializeVars;
 Var
- Macrf:File of MacroRec;
+ Macrf:File of MacroRec;  { File of macro records }
  i:integer;
 Begin
   loginlocal:=FALSE;
@@ -176,6 +180,7 @@ Begin
 End;  {End Procedure InitializeVars}
 
 
+{ Disconnect the modem. }
 Procedure HangupPhoneLine;
 Var
  Temp:boolean;
@@ -184,8 +189,10 @@ Begin
 End;
 
 
+{ Service the console while waiting for a call. }
 Procedure WaitForCall(HangupFirst:boolean);
 
+ { Sound the terminal bell. }
  Procedure DoBeep;
  Begin
   Sound(100);
@@ -193,11 +200,12 @@ Procedure WaitForCall(HangupFirst:boolean);
   NoSound;
  End;
 
+ { Send the modem initialization sequence. }
  Function InitModem(Var ResultReturn:string):boolean;
  Var
-  Success:boolean;
-  ETime:real;
-  InChar:char;
+  Success:boolean;  { Operation succeeded }
+  ETime:real;  { Elapsed time }
+  InChar:char;  { Input character }
  Begin
   ResultReturn:='';
   ETime:=Timer;
@@ -219,11 +227,12 @@ Procedure WaitForCall(HangupFirst:boolean);
 	InitModem:=Success;
  End;
 
+ { Send the modem initialization sequence. }
  Procedure DoInitModem;
  Var
-	ModemResult:string;
-	Success:boolean;
-	Tries:integer;
+	ModemResult:string;  { Argument to InitModem }
+	Success:boolean;  { Operation succeeded }
+	Tries:integer;  { Attempt count }
  Begin
 	If LocalIOOnly then Exit;
 	For Tries:=1 to 3 do begin
@@ -238,12 +247,13 @@ Procedure WaitForCall(HangupFirst:boolean);
  End;
 
 
+ { Take the line off hook. }
  Function TakeLineOffhook:boolean;
  Var
-	Success:boolean;
-	InChar:char;
-  ResultReturn:string;
-  ETime:real;
+	Success:boolean;  { Operation succeeded }
+	InChar:char;  { Input character }
+  ResultReturn:string;  { Modem response }
+  ETime:real;  { Elapsed time }
 
  Begin
   If LocalIOOnly then begin
@@ -272,6 +282,7 @@ Procedure WaitForCall(HangupFirst:boolean);
   End;
  End;  {End Function TakeLineOffhook}
 
+ { Take the modem off hook. }
  Procedure DoOffHook;
  Begin
   If Not LocalIOOnly then begin
@@ -281,6 +292,7 @@ Procedure WaitForCall(HangupFirst:boolean);
   Else AddBBSMessage(' Modem Port Blocked (Local IO Specified)',TRUE);
  End;
 
+  { Process the modem response. }
   Procedure ProcessLogResult(var res:string);  {Undefined}
   Var
    tmp:string;
@@ -303,13 +315,15 @@ Procedure WaitForCall(HangupFirst:boolean);
   End;
 
 
+ { Answer the incoming call. }
  Function AnswerPhone:boolean;
  Var
-  Success,AnswerAbort:boolean;
-  Result:string;
-  c,InChar:char;
-  ETime:real;
+  Success,AnswerAbort:boolean;  { Operation succeeded, Answer cancelled }
+  Result:string;  { Operation result }
+  c,InChar:char;  { Input character }
+  ETime:real;  { Elapsed time }
 
+  { Decode a modem result code. }
   Procedure getresultcode(rs:astr);
   Begin
      If pos(Modemr.CONNECT_300,rs)<>0 then ConnectSpd:='300'
@@ -374,22 +388,26 @@ Procedure WaitForCall(HangupFirst:boolean);
  End;  {End Function AnswerPhone}
 
 
+ { Paint the waiting screen background. }
  Procedure DisplayBackGround;
  Type
   ScreenType=Array[0..3999] of Byte;
  Var
-  ScreenAddr:ScreenType Absolute $B800:$0000;
+  ScreenAddr:ScreenType Absolute $B800:$0000;  { Video memory address }
  {$I ON}
  Begin
   Uncrunch(ON,ScreenAddr[ (1*2) + (1*160) -162],ON_LENGTH);
  End;
 
 
+ { Refresh the upper status line. }
  Procedure TopInfoLine;
 
+  { Fade the display. }
   procedure dofade(what:string; num:integer);
   var i,j,k:integer;
 
+    { Select a display color. }
     procedure color;
     begin
       case i of
@@ -417,11 +435,13 @@ Procedure WaitForCall(HangupFirst:boolean);
 {  Write(SoftwareName+SoftwareInfo+' v'+Ver+VerStatus); }
  End;
 
+ { Check for scheduled events that are due. }
  Procedure CheckWFCEvents;
  Var
-  RCode,EventCount:Integer;
-  SysOpFO:Boolean;
+  RCode,EventCount:Integer;  { Process exit status, Scheduled event count }
+  SysOpFO:Boolean;  { Sysop file open }
 
+  { Write the event schedule. }
   Procedure WriteSchedule(WriteStr:String);
   Begin
    TextBackGround(0);
@@ -483,16 +503,18 @@ Procedure WaitForCall(HangupFirst:boolean);
  End;
 
 
+ { Draw the waiting screen. }
  Procedure DrawWfcScreen;
  Var
-  wfcimagef:file of WindowRec;
-  wfcwindow:^windowrec;
-  dfr,fdt1,fdt2:longint;
+  wfcimagef:file of WindowRec;  { File of window records }
+  wfcwindow:^windowrec;  { Record for wfcwindow }
+  dfr,fdt1,fdt2:longint;  { Date comparison fields }
   ww:boolean;
   i:Integer;
 
+  { Format the date. }
   function datene(fn,dn:astr):boolean;
-  var f:file;
+  var f:file;  { Input binary file }
   begin
     datene:=TRUE;
     if (exist(systat.TextPath+fn)) then fn:=systat.TextPath+fn else
@@ -589,11 +611,12 @@ Procedure WaitForCall(HangupFirst:boolean);
   End;
  End;
 
+  { Run the waiting screen batch command. }
   procedure wfcbat(i:integer);
-  var wind:^windowrec;
+  var wind:^windowrec;  { Saved text window }
       s:string;
       t:real;
-      xx,yy,z,ret:integer;
+      xx,yy,z,ret:integer;  { Return code }
   begin
     xx:=wherex; yy:=wherey; z:=textattr;
     getdir(0,s);
@@ -611,11 +634,13 @@ Procedure WaitForCall(HangupFirst:boolean);
     gotoxy(xx,yy); textattr:=z;
   end;
 
+ { Check the line before local use. }
  Procedure CheckOffHook;
  Begin
    If Systat.OffHookLocalLogon then DoOffHook;
  End;
 
+ { Start fast local logon. }
  Procedure Alt_F;  {Fast Local Logon}
  Begin
   CheckOffHook;
@@ -625,6 +650,7 @@ Procedure WaitForCall(HangupFirst:boolean);
   Done:=TRUE;
  End;
 
+ { Start local logon. }
  Procedure Alt_Y;  {Local Logon}
  Begin
   CheckOffHook;
@@ -633,6 +659,7 @@ Procedure WaitForCall(HangupFirst:boolean);
   Done:=TRUE;
  End;
 
+ { Leave the BBS from the console. }
  Procedure Alt_Q;  {Quit}
  Begin
   CheckOffHook;
@@ -643,6 +670,7 @@ Procedure WaitForCall(HangupFirst:boolean);
   Done:=TRUE;
  End;
 
+ { Open a DOS shell from the console. }
  Procedure Alt_Z;  {Shell to DOS}
  Begin
   CheckOffHook;
@@ -654,10 +682,11 @@ Procedure WaitForCall(HangupFirst:boolean);
   DoInitModem;
  End;
 
+ { Show system statistics. }
  Procedure StatInfo;
  Var
   x:Byte;
-  DateTimeStr:String;
+  DateTimeStr:String;  { Formatted timestamp }
  Begin
   DateTimeStr:=' '+Date+'   '+Time;
 
@@ -670,11 +699,12 @@ Procedure WaitForCall(HangupFirst:boolean);
  End;
 
 
+ { Dispatch an extended key. }
  Function ExtendedKeyCheck(Var ExtKey:Char):Boolean;
  Var
-  SaveDir:string;
-  Ret:Integer;
-  ShellScreenSave:^WindowRec;
+  SaveDir:string;  { Current directory }
+  Ret:Integer;  { Return code }
+  ShellScreenSave:^WindowRec;  { Argument to SaveScreen }
 
  Begin
 
@@ -725,17 +755,18 @@ Procedure WaitForCall(HangupFirst:boolean);
   Else Extkey:=#0;
  End;
 
+  { Run the menu bar. }
   Procedure MenuBar(ExtendedKey:Char);
   Var
    s:String;
-   OldTopBar,i:Integer;
-   NoRestore,DoRedraw:Boolean;
-   Selection,CurMaxSelection:ShortInt;
-   Titles:Array[1..10] of String[30];
-   Key:Char;
-   WorkScreen:WindowRec;
-   ShellScreenSave:^WindowRec;
-   tempacsstr:acstring;
+   OldTopBar,i:Integer;  { Saved top bar }
+   NoRestore,DoRedraw:Boolean;  { Skip screen restoration, Screen refresh requested }
+   Selection,CurMaxSelection:ShortInt;  { Highlighted item, Last selectable entry }
+   Titles:Array[1..10] of String[30];  { Menu captions }
+   Key:Char;  { Selection key }
+   WorkScreen:WindowRec;  { Saved text window }
+   ShellScreenSave:^WindowRec;  { Record for shell screen save }
+   tempacsstr:acstring;  { Access expression to evaluate }
 
   Const
    BarPos:Array[1..5] of Byte=(5,11,22,29,37);
@@ -746,6 +777,7 @@ Procedure WaitForCall(HangupFirst:boolean);
 				      'Communication');
 
 
+   { Set the active menu titles. }
    Procedure SetupCurrentTitles;
    Begin
     Case TopBar of
@@ -790,9 +822,10 @@ Procedure WaitForCall(HangupFirst:boolean);
     End;
    End;
 
+   { Draw the upper panel. }
    Procedure DrawTop(ReWrite:Boolean);
    Var
-    Count:Byte;
+    Count:Byte;  { Number of entries }
    Begin
     TextBackGround(7);
     If ReWrite then begin
@@ -811,9 +844,10 @@ Procedure WaitForCall(HangupFirst:boolean);
     End;
    End;
 
+   { Draw menu headings. }
    Procedure DrawTitles;
    Var
-    Count:ShortInt;
+    Count:ShortInt;  { Number of entries }
    Begin
     TextBackGround(7);
     TextColor(8);
@@ -828,11 +862,13 @@ Procedure WaitForCall(HangupFirst:boolean);
     TextBackGround(7);
    End;
 
+   { Create a text window. }
    Procedure MakeWindow;
    Begin
     SetWindow(WorkScreen,BarPos[TopBar],2,BarPos[TopBar]+28,CurMaxSelection+3,0,7,1);
    End;
 
+   { Send outgoing mail. }
    Procedure SendTheMail;
    Var I,TempVal:Integer;
    Begin
@@ -842,6 +878,7 @@ Procedure WaitForCall(HangupFirst:boolean);
      PostMsg('','');
    End;
 
+   { Read incoming mail. }
    Procedure ReadTheMail(ToUser:Boolean);
    Var I,TempVal:Integer;
    Begin
@@ -1057,6 +1094,7 @@ Procedure WaitForCall(HangupFirst:boolean);
   End;
 
 {****************************************************************************}
+{ Compact mail storage. }
 procedure optimize_mail;
 var x:smr;
     s,d:integer;
@@ -1085,14 +1123,14 @@ end;
 
 
 Var
- wfcm,LineHungup,IncomingCall:boolean;
- InChar,c:char;
- u:userrec;
+ wfcm,LineHungup,IncomingCall:boolean;  { Wfcm flag, Connection closed, Ring detected }
+ InChar,c:char;  { Input character }
+ u:userrec;  { Caller account }
  i:integer;
- systatf:file of systatrec;
+ systatf:file of systatrec;  { File of systat records }
 
  Result{,ReturnCode,ModemStr}:String;
- WaitingForConnect:Boolean;
+ WaitingForConnect:Boolean;  { Awaiting carrier }
 
 (*
   Function ValidResultCode(InStr:String):Boolean;

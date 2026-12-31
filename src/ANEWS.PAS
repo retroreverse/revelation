@@ -26,25 +26,27 @@ const
 
 Type
   newsrec = record
-    fromwhom:string[36];
-    date:string[8];
-    subject:string[40];
+    fromwhom:string[36];  { News author }
+    date:string[8];  { Calendar date }
+    subject:string[40];  { Message subject }
   end;
 
 Var
-  DataFile,TextFile:String;
+  DataFile,TextFile:String;  { Data file text, Text file text }
 
+{ Read the news records. }
 Procedure ReadNews;
 Var
-  Infix:File Of Newsrec;
-  InTxt:Text;
-  News :Newsrec;
-  I, Current:Integer;
-  ReadString:String[80];
+  Infix:File Of Newsrec;  { File of news records }
+  InTxt:Text;  { Working text stream }
+  News :Newsrec;  { Record for news }
+  I, Current:Integer;  { Current selection }
+  ReadString:String[80];  { Input line }
   TempStr:String[100];
 
+  { Locate a news entry. }
   Procedure FindNews(NewsNum:Integer);
-  Var Ctr:Integer; Line:String;
+  Var Ctr:Integer; Line:String;  { Entry counter, Current line }
   Begin
     ctr:=1;
     while ctr<>newsnum do begin
@@ -55,8 +57,9 @@ Var
     end;
   End;
 
+  { Display a news item. }
   Procedure ShowNews;
-  Var Page,Lines:Integer; Line:String;
+  Var Page,Lines:Integer; Line:String;  { Page value, Display line count, Current line }
   Begin
     Page:=1; Lines:=0; Line:='';
     While (Line<>ENDMARK) and (not eof(intxt)) Do Begin
@@ -105,22 +108,23 @@ Begin
   end;
 end;
 
+{ Post a news item. }
 Procedure AddNews;
 type
   smartptr=^smarts;
   smarts=record
-    info:string;
-    next:smartptr;
+    info:string;  { Entry details }
+    next:smartptr;  { Skip to the next entry }
   end;
 
 Var
-  Infix:File Of Newsrec;
-  InTxt:Text;
-  News :Newsrec;
-  Title:String;
-  Abort,Next:Boolean;
-  I,J,FPos:Integer;
-  list,pt,p:smartptr;
+  Infix:File Of Newsrec;  { File of news records }
+  InTxt:Text;  { Stream for textfile }
+  News :Newsrec;  { Buffer to initialize }
+  Title:String;  { Field being edited }
+  Abort,Next:Boolean;  { Cancellation requested, Skip to the next entry }
+  I,J,FPos:Integer;  { File position }
+  list,pt,p:smartptr;  { Field being edited, Result of list }
   C:Char;
 
 Begin
@@ -220,6 +224,7 @@ Begin
   {$B+}
 end;
 
+{ Browse sysop news. }
 procedure astutenews;
 begin
   datafile:=systat.systempath+'anews.dat';
@@ -228,6 +233,7 @@ begin
   readnews;
 end;
 
+{ Edit news entries. }
 procedure astuteedit;
 begin
   datafile:=systat.systempath+'anews.dat';

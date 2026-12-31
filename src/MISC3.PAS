@@ -23,17 +23,20 @@ procedure sysopstatus;
 
 implementation
 
+{ Edit a keyboard macro. }
 procedure mmacro;
-var macrf:file of macrorec;
+var macrf:file of macrorec;  { File of macro records }
     c,mc:char;
     mcn,n,n1,mn:integer;
-    done,macchanged:boolean;
+    done,macchanged:boolean;  { Loop exit flag, Macro modified }
 
+  { Process a control key. }
   procedure doctrl(c:char);
   begin
     cl(3); prompt('^'+c); cl(1);
   end;
 
+  { List keyboard macros. }
   procedure listmac(s:string);
   var i:integer;
   begin
@@ -43,6 +46,7 @@ var macrf:file of macrorec;
     prfmsg('MSCLMAC2','');
   end;
 
+  { List stored macros. }
   procedure listmacs;
   var i:integer;
   begin
@@ -59,8 +63,9 @@ var macrf:file of macrorec;
     prfmsg('MSCLMACB','');
   end;
 
+  { Edit the keyboard macros. }
   procedure mmacroo(c:char);
-  var mc:char;
+  var mc:char;  { Argument to prfmsg }
       n1,n,mcn,mn:integer;
       s:string[255];
   begin
@@ -134,12 +139,13 @@ begin
     end;
 end;
 
+{ Look up a caller in the user file. }
 procedure finduserws(var usernum:integer);
-var user:userrec;
-    nn,duh:astr;
-    t,i,i1,gg:integer;
+var user:userrec;  { Caller account }
+    nn,duh:astr;  { Result of AllCaps }
+    t,i,i1,gg:integer;  { File position }
     c:char;
-    ufo,done,asked:boolean;
+    ufo,done,asked:boolean;  { User file was open, Loop exit flag, Asked flag }
 begin
   ufo:=(filerec(UserF).mode<>fmclosed);
   if (not ufo) then reset(UserF);
@@ -186,6 +192,7 @@ begin
   if (not ufo) then close(UserF);
 end;
 
+{ Display operator status. }
 Procedure SysOpStatus;
 Begin
  If (sysop) then printf('SYSOPIN')

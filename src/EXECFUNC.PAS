@@ -183,12 +183,13 @@ function prep_swap (method: integer; var swapfn): integer; external;
 
 { Environment routines }
 
+{ Count environment entries. }
 function envcount: integer;
 
    { Returns count of strings in environment. }
 
    var
-      cnt: integer;
+      cnt: integer;  { Number of entries }
    begin
    if envptr = nil { If not yet changed }
       then envcount := dos.envcount
@@ -196,6 +197,7 @@ function envcount: integer;
    end;
 
 
+{ Read an environment entry. }
 function envstr (index: integer): string;
 
    { Returns environment string 'index' }
@@ -211,6 +213,7 @@ function envstr (index: integer): string;
    end;
 
 
+{ Compare environment variable names. }
 function name_eq (var n1, n2: string): boolean;
 
    { Compares search string 'n1' with environment string 'n2'.
@@ -218,7 +221,7 @@ function name_eq (var n1, n2: string): boolean;
 
    var
       i: integer;
-      eq: boolean;
+      eq: boolean;  { Comparison matched }
    begin
    i := 1;
    eq := false;
@@ -229,14 +232,15 @@ function name_eq (var n1, n2: string): boolean;
    end;
 
 
+{ Search the DOS environment. }
 function searchenv (var str: string): integer;
 
    { Search for environment string, returns index in 'envptr' array.
      Assumes 'envptr' is not NIL. }
 
    var
-      idx: integer;
-      found: boolean;
+      idx: integer;  { Current entry number }
+      found: boolean;  { Match located }
    begin
    idx := 0;
    found := false;
@@ -253,13 +257,14 @@ function searchenv (var str: string): integer;
    end;
 
 
+{ Retrieve an environment value. }
 function getenv (envvar: string): string;
 
    { Returns value of environment string specified by name. }
 
    var
-      strp: stringptr;
-      eq: integer;
+      strp: stringptr;  { Strp text }
+      eq: integer;  { Comparison matched }
    begin
    if envptr = nil { If not yet changed }
       then getenv := dos.getenv (envvar)
@@ -276,6 +281,7 @@ function getenv (envvar: string): string;
    end;
 
 
+{ Locate the environment block. }
 procedure init_envptr;
 
    { Initialise 'envptr' array. Called when 'putenv' is used for the 
@@ -300,14 +306,15 @@ procedure init_envptr;
    end;
 
 
+{ Set an environment entry. }
 procedure putenv (envvar: string);
 
    { Adds the string 'envvar' to the environment, or changes the
      environment string if the name is already present. }
 
    var
-      idx, eq: integer;
-      help: stringarrptr;
+      idx, eq: integer;  { Current entry number, Comparison matched }
+      help: stringarrptr;  { Dynamic storage }
    begin
    if envptr = nil
       then init_envptr;
@@ -353,24 +360,26 @@ procedure putenv (envvar: string);
 { Routines to search for files }
 
 
+{ Check whether the file exists. }
 function exists (fn: filename): boolean;
    
    { Returns TRUE if a file with name 'fn' exists. }
 
    var
-      s: searchrec;
+      s: searchrec;  { DOS directory search result }
    begin
    findfirst (fn, readonly or hidden or sysfile or archive, s);
    exists := doserror = 0;
    end { exists };
 
 
+{ Try a filename extension. }
 function tryext (var fn: filename): boolean;
 
    { Try '.COM' and '.EXE' on current filename, modify filename if found. }
 
    var
-      found: boolean;
+      found: boolean;  { Match located }
    begin
    found := exists (fn + '.COM');
    if found
@@ -385,16 +394,17 @@ function tryext (var fn: filename): boolean;
 
 
 
+{ Search for the requested file. }
 function findfile (var fn: filename): boolean;
 
    { Try to find the file 'fn' in the current path. Modifies the filename
      accordingly. }
 
    var
-      path: string [255];
-      prfx: filename;
+      path: string [255];  { Directory path }
+      prfx: filename;  { Argument to exists }
       i, j: integer;
-      ext, found: boolean;
+      ext, found: boolean;  { File extension, Match located }
    begin
    if fn = ''
       then fn := getenv ('COMSPEC');
@@ -451,6 +461,7 @@ function findfile (var fn: filename): boolean;
    end; { findfile }
 
 
+{ Locate temporary storage. }
 procedure tempdir (var outfn: filename);
 
    { Set temporary file path.
@@ -460,13 +471,13 @@ procedure tempdir (var outfn: filename);
      If so, add a backslash, else clear path.
    }
    var
-      drive: string [2];
-      dir: dirstr;
-      name: namestr;
-      ext: extstr;
-      f: file;
-      attr: word;
-      regs: registers;
+      drive: string [2];  { DOS drive designation }
+      dir: dirstr;  { Directory path }
+      name: namestr;  { Display name }
+      ext: extstr;  { File extension }
+      f: file;  { Stream for outfn }
+      attr: word;  { Display or file attributes }
+      regs: registers;  { Interrupt register values }
 
    begin
    outfn := getenv ('TMP');
@@ -518,16 +529,17 @@ procedure tempdir (var outfn: filename);
    end;
 
 
+{ Launch an external DOS program. }
 function do_exec (xfn: filename; pars: string128; spawn: integer;
                   needed: word; newenv: boolean): integer;
    var
-      swapfn: filename;
-      avail: word;
-      regs: registers;
-      envlen, einx: word;
-      idx, len, rc: integer;
-      envp: bytearrayptr;
-      swapping: integer;
+      swapfn: filename;  { Name of swap file }
+      avail: word;  { Available for chat }
+      regs: registers;  { Interrupt register values }
+      envlen, einx: word;  { Dynamic storage, Data to copy }
+      idx, len, rc: integer;  { Current entry number, Data length, Result of prep_swap }
+      envp: bytearrayptr;  { Dynamic storage }
+      swapping: integer;  { Result of spawn }
    begin
 
    { First, check if the file to execute exists. }

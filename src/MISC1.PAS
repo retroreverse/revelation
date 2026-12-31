@@ -31,12 +31,13 @@ Implementation
 
 Uses File0, Msg1, CfgLists;
 
+{ Show recent callers. }
 Procedure ListLastCallers(CallerFile:String);
 Var
- BackDays,CallCount,Tmp:Integer;
- Abort,Next,FoundFile:Boolean;
- InF:Text;
- Temp,Work:String;
+ BackDays,CallCount,Tmp:Integer;  { History window in days, File position }
+ Abort,Next,FoundFile:Boolean;  { Cancellation requested, Skip to the next entry, Match located }
+ InF:Text;  { Stream for CallerFile }
+ Temp,Work:String;  { Result of Temp }
 Begin
  BackDays:=99;
  If (Value(CallerFile)>0) or (Copy(CallerFile,1,1)='0') then begin
@@ -99,12 +100,13 @@ Begin
  If FoundFile then Close(InF);
 End;
 
+{ List active nodes. }
 Procedure ListAvailableNodes(NodeFile:String);
 Var
- LineFil:Integer;
- Abort,Next,FoundFile:Boolean;
- InF:Text;
- Temp,Work:String;
+ LineFil:Integer;  { Loop index }
+ Abort,Next,FoundFile:Boolean;  { Cancellation requested, Skip to the next entry, Match located }
+ InF:Text;  { Stream for NodeFile }
+ Temp,Work:String;  { Result of Temp }
 Begin
  NodeFile:=GetTextFileName(NodeFile);
  If NodeFile='' then FoundFile:=FALSE
@@ -148,12 +150,13 @@ Begin
 End;
 
 
+{ Display a text file to the caller. }
 Procedure TypeTextFile(OptionStr:astr;totype:integer);
 Var
- DLk,Points:boolean;
- FileName:string[12];
- pl,rn:integer;
- f:ulfrec;
+ DLk,Points:boolean;  { Total KB downloaded, File credits }
+ FileName:string[12];  { File name }
+ pl,rn:integer;  { File record position or block count, Record number }
+ f:ulfrec;  { File directory entry }
 Begin
  OptionStr:=AllCaps(OptionStr);
  Points:=Pos('P',OptionStr)<>0;
@@ -207,10 +210,11 @@ Begin
 End;
 
 
+{ Toggle caller options. }
 Procedure ToggleFlags(ToggleStr:astr; Var Flags:FlagSet);
 Var
- Count:integer;
- ToggleChar:char;
+ Count:integer;  { Number of entries }
+ ToggleChar:char;  { Option key }
 Begin
   ToggleStr:=AllCaps(ToggleStr);
   For Count:=1 to Length(ToggleStr) do begin
@@ -242,10 +246,11 @@ End;
 
 
 
+{ Page the sysop for chat. }
 procedure reqchat(Why:Astr; ToUser:UserNameStr);
 var c,ii,i:integer;
     r:char;
-    chatted:boolean;
+    chatted:boolean;  { Chat session established }
     s: astr;
 begin
   If (why='') then why:=getmsg('MSCWHYDF','');
@@ -338,12 +343,14 @@ begin
 end;
 
 
+{ Manage saved session time. }
 procedure TimeBank(s:astr);
-var lng,maxperday,maxever:longint;
+var lng,maxperday,maxever:longint;  { Data length, Daily allowance, Overall limit }
     zz:integer;
     oc:astr;
     c:char;
 
+  { Report a refused time deposit. }
   function cantdeposit:boolean;
   begin
     cantdeposit:=TRUE;
@@ -433,6 +440,7 @@ begin
   end;
 end;
 
+{ Format a ratio as a percentage. }
 function ctp(t,b:longint):astr;
 var s,s1:astr;
     n:real;
@@ -447,12 +455,14 @@ begin
   ctp:=s;
 end;
 
+{ Process one voting topic. }
 function vote1x(answeringall:boolean; qnum:integer; var vd:vdatar):boolean;
 var s,pva:astr;
     i,tv:integer;
     c:char;
-    abort,next,changed,doneyet,b:boolean;
+    abort,next,changed,doneyet,b:boolean;  { Cancellation requested, Skip to the next entry, Unsaved edits, Processing complete }
 
+  { Display ballot totals. }
   procedure showvotes(stats,nocom:boolean);
   var s:astr;
       i:integer;
@@ -512,18 +522,21 @@ begin
   vote1x:=changed;
 end;
 
+{ Collect a ballot. }
 procedure vote;
-var vdata:file of vdatar;
-    vd:vdatar;
-    i,j,int2,vna:integer;
+var vdata:file of vdatar;  { File of vdatar records }
+    vd:vdatar;  { Vote data }
+    i,j,int2,vna:integer;  { Secondary count }
     s,i1,ij:astr;
-    abort,next,done,lq,waschanged:boolean;
+    abort,next,done,lq,waschanged:boolean;  { Cancellation requested, Skip to the next entry, Loop exit flag, Edits pending }
 
+  { Read the selected vote. }
   procedure getvote(qnum:integer);
   begin
     seek(vdata,qnum-1); read(vdata,vd);
   end;
 
+  { Process one ballot. }
   procedure vote1(answeringall:boolean; qnum:integer);
   begin
     getvote(qnum);

@@ -19,12 +19,13 @@ Interface
 
 Implementation
 
+{ Convert a BASIC real to a long integer. }
 Function BasicReal2Long(InValue: LongInt): LongInt;
 
   Var
   Temp: LongInt;
-  Negative: Boolean;
-  Expon: Integer;
+  Negative: Boolean;  { Negative sign }
+  Expon: Integer;  { Floating-point exponent }
 
   Begin
     If InValue And $00800000 <> 0 Then
@@ -47,10 +48,11 @@ Function BasicReal2Long(InValue: LongInt): LongInt;
   End;
 
 
+{ Encode a long integer as a BASIC real. }
 Function Long2BasicReal(InValue: LongInt): LongInt;
   Var
-  Negative: Boolean;
-  Expon: LongInt;
+  Negative: Boolean;  { Negative sign }
+  Expon: LongInt;  { Floating-point exponent }
 
   Begin
   If InValue = 0 Then

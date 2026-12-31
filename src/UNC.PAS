@@ -16,6 +16,7 @@ procedure UNCRUNCH (var Addr1,Addr2; BlkLen:Integer);
 
 Implementation
 
+{ Expand a compressed text screen. }
 procedure UNCRUNCH (var Addr1,Addr2; BlkLen:Integer);
 
 (*

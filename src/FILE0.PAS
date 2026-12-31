@@ -23,8 +23,8 @@ const
   ulffopen1:boolean=TRUE;   { whether ulff has been opened before }
 
 var
-  dirinfo:searchrec;
-  found:boolean;
+  dirinfo:searchrec;  { DOS directory search result }
+  found:boolean;  { Match located }
 
 
 function substall(src,old,new:astr):astr;
@@ -54,6 +54,7 @@ procedure verbfileinfo(pt:integer; editing,abort,next:boolean);
 
 implementation
 
+{ Replace all matching substrings. }
 function substall(src,old,new:astr):astr;
 var p:integer;
 begin
@@ -68,13 +69,14 @@ begin
   substall:=src;
 end;
 
+{ Remove a file entry. }
 procedure deleteff(var rn:integer; var pl:integer; killverbose:boolean);
 var i:integer;
-    f:ulfrec;
-    v:verbrec;
-    fileit:file of ulfrec;
-    temp:ulfrec;
-    done:boolean;
+    f:ulfrec;  { File directory entry }
+    v:verbrec;  { Extended file description }
+    fileit:file of ulfrec;  { File of file entries }
+    temp:ulfrec;  { File directory entry }
+    done:boolean;  { Loop exit flag }
 begin
   if (rn<=pl) and (rn>0) then begin
     done:=FALSE;
@@ -132,6 +134,7 @@ begin
   end;
 end;
 
+{ Align file information for display. }
 function align(fn:astr):astr;
 var f,e,t:astr; c,c1:integer;
 begin
@@ -150,6 +153,7 @@ begin
   align:=f+'.'+e;
 end;
 
+{ Check for an invalid download directory. }
 function baddlpath:boolean;
 var s:string;
 begin
@@ -164,6 +168,7 @@ begin
   baddlpath:=badfpath;
 end;
 
+{ Check for an invalid upload directory. }
 function badulpath:boolean;
 var s:string;
 begin
@@ -176,6 +181,7 @@ begin
   badulpath:=badufpath;
 end;
 
+{ Append a path separator if needed. }
 function bslash(b:boolean; s:astr):astr;
 begin
   if (b) then begin
@@ -186,8 +192,9 @@ begin
   bslash:=s;
 end;
 
+{ Check that the directory exists. }
 function existdir(s:astr):boolean;
-var savedir:astr;
+var savedir:astr;  { Current directory }
     okd:boolean;
 begin
   okd:=TRUE;
@@ -212,9 +219,10 @@ begin
   existdir:=okd;
 end;
 
+{ Scan the file directory. }
 procedure fiscan(var pl:integer); { loads in memuboard ... }
-var f:ulfrec;
-    dirinfo:searchrec;
+var f:ulfrec;  { File directory entry }
+    dirinfo:searchrec;  { DOS directory search result }
     s:astr;
 begin
   loaduboard(fileboard);          { And So Does This.....}
@@ -251,21 +259,24 @@ begin
   bnp:=FALSE;
 end;
 
+{ Find the first matching file. }
 procedure ffile(fn:astr);
 begin
   findfirst(fn,anyfile,dirinfo);
   found:=(doserror=0);
 end;
 
+{ Display details of the selected file. }
 procedure fileinfo(f:ulfrec; editing:boolean; var abort,next:boolean);
-var dt:datetimerec;
+var dt:datetimerec;  { Calendar and clock fields }
     fz,s:astr;
     r:real;
     x:longint;
     i,j,z:integer;
-    u:userrec;
-    number,outof:string[3];
+    u:userrec;  { Caller account }
+    number,outof:string[3];  { Numeric parameter, Outof text }
 
+{ Format the recipient or indicate all callers. }
 function whosto(filto:integer):string;
 begin
   if filto=0 then whosto:='All'
@@ -321,6 +332,7 @@ begin
   if (f.vpointer<>-1) then verbfileinfo(f.vpointer,editing,abort,next);
 end;
 
+{ Fit text to the available columns. }
 function fit(f1,f2:astr):boolean;
 var tf:boolean; c:integer;
 begin
@@ -330,6 +342,7 @@ begin
   fit:=tf;
 end;
 
+{ Extract the file name. }
 procedure gfn(var fn:astr);
 begin
   prfmsg('FBGFNL','');
@@ -338,25 +351,29 @@ begin
   if (value(fn)=0) then fn:=align(fn);
 end;
 
+{ Check upload status. }
 function isul(s:astr):boolean;
 begin
   isul:=((pos('\',s)<>0) or (pos(':',s)<>0) or (pos('|',s)<>0));
 end;
 
+{ Check a filename against wildcard rules. }
 function iswildcard(s:astr):boolean;
 begin
   iswildcard:=((pos('*',s)<>0) or (pos('?',s)<>0));
 end;
 
+{ Advance to the next matching file. }
 procedure nfile;
 begin
   findnext(dirinfo);
   found:=(doserror=0);
 end;
 
+{ Locate a file directory record. }
 procedure lrecno(fn:astr; var pl,rn:integer);
 var c:integer;
-    f:ulfrec;
+    f:ulfrec;  { File directory entry }
 begin
   rn:=0;
   if (lrn<=pl) and (lrn>=0) then begin
@@ -376,9 +393,10 @@ begin
   end;
 end;
 
+{ Locate a file directory record. }
 procedure nrecno(fn:astr; var pl,rn:integer);
 var c:integer;
-    f:ulfrec;
+    f:ulfrec;  { File directory entry }
 begin
   rn:=0;
   if (lrn<pl) and (lrn>=0) then begin
@@ -398,8 +416,9 @@ begin
   end;
 end;
 
+{ Locate a file directory record. }
 procedure recno(fn:astr; var pl,rn:integer);
-var f:ulfrec;
+var f:ulfrec;  { File directory entry }
     c:integer;
 begin
   fn:=align(fn);
@@ -420,6 +439,7 @@ begin
   lfn:=fn;
 end;
 
+{ Estimate the transfer rate. }
 function rte:real;
 var i:integer;
 begin
@@ -427,16 +447,19 @@ begin
   rte:=1400.0/i;
 end;
 
+{ Print a highlighted notice. }
 procedure star(s:astr); (* KILL THIS PROCEDURE *)
 begin
   If (okansi) then sprompt('^9þ ^2') else sprompt('^9* ^2');
   If (s<>#1) then sprint(s);
 end;
 
+{ Strip the directory from a path. }
 function stripname(i:astr):astr;
 var i1:astr;
     n:integer;
 
+  { Locate the next drive or directory separator. }
   function nextn:integer;
   var n:integer;
   begin
@@ -452,6 +475,7 @@ begin
   stripname:=i1;
 end;
 
+{ Measure elapsed time across midnight. }
 function tcheck(s:real; i:integer):boolean;
 var r:real;
 begin
@@ -461,6 +485,7 @@ begin
   if trunc(r)>i then tcheck:=FALSE else tcheck:=TRUE;
 end;
 
+{ Check a timeout across midnight. }
 function tchk(s:real; i:real):boolean;
 var r:real;
 begin
@@ -469,11 +494,12 @@ begin
   if (r-s)>i then tchk:=FALSE else tchk:=TRUE;
 end;
 
+{ Display details of the selected file. }
 procedure verbfileinfo(pt:integer; editing,abort,next:boolean);
-var v:verbrec;
+var v:verbrec;  { Extended file description }
     i:integer;
     s:astr;
-    vfo:boolean;
+    vfo:boolean;  { Extended description file was open }
 begin
   v.descr[1]:='';
   if pt<>-1 then begin

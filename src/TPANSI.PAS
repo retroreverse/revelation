@@ -59,6 +59,7 @@ procedure savescren;                  external;
 function  altkeydown:boolean;         external;
 {$F-}
 
+{ Return to the first column. }
 procedure carriagereturn;
 var x,y:integer;
 begin
@@ -66,6 +67,7 @@ begin
   if (x>lo(windmin)) then setxy(lo(windmin),y);
 end;
 
+{ Advance to the next line. }
 procedure linefeed;
 var x,y:integer;
 begin
@@ -73,6 +75,7 @@ begin
   if (y<hi(windmax)) then setxy(x,succ(y)) else scroll;
 end;
 
+{ Sound the terminal bell. }
 procedure bell;
 begin
   sound(440);
@@ -80,6 +83,7 @@ begin
   nosound;
 end;
 
+{ Erase the preceding character. }
 procedure backspace;
 var x,y:integer;
 begin
@@ -89,6 +93,7 @@ begin
 {*  putc(' ');*} {* messing up message ANSI B.S.!!!!! *}
 end;
 
+{ Display a terminal character. }
 procedure character(c:char);
 var x,y:integer;
 begin
@@ -101,6 +106,7 @@ begin
   end;
 end;
 
+{ Parse a numeric parameter. }
 function getnumber(var s:string):integer;
 var t:string;
     l:longint;
@@ -124,6 +130,7 @@ begin
   {$I+}
 end;
 
+{ Move the ANSI cursor up. }
 procedure ansiup(var s:string);
 var x,y,n:integer;
 begin
@@ -136,6 +143,7 @@ begin
   setxy(x,y);
 end;
 
+{ Move the ANSI cursor down. }
 procedure ansidn(var s:string);
 var x,y,n:integer;
 begin
@@ -148,6 +156,7 @@ begin
   setxy(x,y);
 end;
 
+{ Move the ANSI cursor left. }
 procedure ansilt(var s:string);
 var x,y,n:integer;
 begin
@@ -160,6 +169,7 @@ begin
   setxy(x,y);
 end;
 
+{ Move the ANSI cursor right. }
 procedure ansirt(var s:string);
 var x,y,n:integer;
 begin
@@ -172,6 +182,7 @@ begin
   setxy(x,y);
 end;
 
+{ Set the ANSI cursor position. }
 procedure ansito(var s:string);
 var i,n:integer;
 begin
@@ -182,6 +193,7 @@ begin
   gotoxy(i,n);
 end;
 
+{ Position the text cursor. }
 procedure ansixy(save:boolean);
 const
   x:word=0;
@@ -194,24 +206,29 @@ begin
     if ((x>0) and (y>0)) then gotoxy(x,y);
 end;
 
+{ Clear part of the current line. }
 procedure ansicl;
 begin
   clreol;
 end;
 
+{ Clear the screen region. }
 procedure ansics(var s:string);
 begin
   if (getnumber(s)=2) then clrscr;
 end;
 
+{ Apply color parameters. }
 procedure ansico(var s:string);
 var n:integer;
 
+  { Select foreground color. }
   procedure ftc(f:byte);
   begin
     textattr:=(textattr and 248) or f;
   end;
 
+  { Select background color. }
   procedure btc(b:byte);
   begin
     textattr:=(textattr and 143) or (b shl 4);
@@ -251,6 +268,7 @@ begin
   end;
 end;
 
+{ Decode terminal output. }
 procedure ansioutput(c:char);
 const isansi:boolean=FALSE;
       ansis:string='';
@@ -300,12 +318,14 @@ begin
   lastc:=c;
 end;
 
+{ Render a string. }
 procedure showstr(var b:textbuf; p,l:word);
 var n:word;
 begin
   for n:=p to (p+l) do character(b[n]);
 end;
 
+{ Set video snow suppression. }
 procedure setsnow;
 begin
   inline($3e/$a0/>directvideo/{          mov       al,DirectVideo  }
@@ -330,10 +350,11 @@ begin
          $3e/$a2/>checksnow); { SETIT:   mov       CheckSnow,al    }
 end;
 
+{ Detect the video adapter. }
 function whatcard : cardtype;
 var
-  code  :byte;
-  regs : registers;
+  code  :byte;  { Result code }
+  regs : registers;  { Interrupt register values }
 
 begin
   regs.ah := $1A;             { attempt to call vga identify card function }

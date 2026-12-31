@@ -26,7 +26,7 @@ Uses Crt, Dos, Overlay, Common,
      Archive;  {Proc PurgeDir}
 
 Var
- MsgIdx    : MsgIndexRec;
+ MsgIdx    : MsgIndexRec;  { Message index entry }
 
 Procedure ResetPointers;
 Procedure ImportQwkPacket(QwkFileName:String);
@@ -34,9 +34,10 @@ Procedure MakeQwkPacket(QwkFileName:String);
 
 Implementation
 
+{ Reset offline mail positions. }
 Procedure ResetPointers;
 Var
- SaveMsgBoard, BoardCount, i:Integer;
+ SaveMsgBoard, BoardCount, i:Integer;  { Saved Board, Argument to checkzscanm }
 Begin
 
  If pynq(getmsg('QWKRNSP','')) then begin
@@ -66,43 +67,45 @@ Begin
  End;
 End;
 
+{ Import offline replies. }
 Procedure ImportQwkPacket(QwkFileName:String);
 Type
  Read128Rec=Array[1..128] of Char;
 
 Var
  SavePause, Ok, NoSpace,
- WriteIt, dok, kabort, addbatch:boolean;
- SourceDir, WorkDir, ReplyArchiveName:String;
+ WriteIt, dok, kabort, addbatch:boolean;  { Write it flag, Operation succeeded, Cancellation requested, Queue for batch transfer }
+ SourceDir, WorkDir, ReplyArchiveName:String;  { Packet source directory, Working directory, Reply archive filename }
  ArcNum, SaveMsgBoard:Integer;  (* Used To Be Byte 96á0 *)
- Read128:Read128Rec;
- ReplyFile:File of Read128Rec;
+ Read128:Read128Rec;  { Record for read128 }
+ ReplyFile:File of Read128Rec;  { File of read128 records }
 
- BlockCount:LongInt;
+ BlockCount:LongInt;  { Number of data blocks }
 
- MsgHFlag:String[1];
+ MsgHFlag:String[1];  { QWK status byte }
  MsgHConference:String[7]; {* MsgHNumber in MESSAGES.DAT *}
- MsgHDate:String[8];
- MsgHTime:String[5];
- MsgHTo, MsgHFrom, MsgHSubject:String[25];
- MsgHPassword:String[12];
- MsgHRefNumber:String[8];
- MsgHBlocks:String[6];
- MsgHStatus:String[1];
- MsgHConf:String[1];
+ MsgHDate:String[8];  { QWK date }
+ MsgHTime:String[5];  { QWK time }
+ MsgHTo, MsgHFrom, MsgHSubject:String[25];  { QWK recipient, QWK sender, QWK subject }
+ MsgHPassword:String[12];  { QWK password field }
+ MsgHRefNumber:String[8];  { QWK reply reference }
+ MsgHBlocks:String[6];  { QWK block count }
+ MsgHStatus:String[1];  { Packet message status }
+ MsgHConf:String[1];  { QWK conference number }
 
  MsgNum,
- RecordCount:LongInt;
+ RecordCount:LongInt;  { Number of records }
 
  i,j,k:Integer;
- BFo:Boolean;
- MsgBoard:Integer;
- t:Text;
+ BFo:Boolean;  { Board file was open }
+ MsgBoard:Integer;  { Source message area }
+ t:Text;  { Working text stream }
  s:String;
  c:Char;
- UserCount : Integer;
- User : UserRec;
+ UserCount : Integer;  { Number of accounts }
+ User : UserRec;  { Caller account }
 
+  { Read a network address. }
   function getaddr(zone,net,node,point:integer):string;
   Var
     TempStr:string;
@@ -112,6 +115,7 @@ Var
     GetAddr:=TempStr;
   end;
 
+  { Obtain the message origin line. }
   function getorigin:string;
   var s:astr;
   begin
@@ -123,6 +127,7 @@ Var
     getorigin:=s;
   end;
 
+ { Extract data from a QWK block. }
  Function ExtractFrom128(Start,Total:Byte):String;
  Var es:String;
  Begin
@@ -362,19 +367,22 @@ Begin
  ChangeBoard(Board);
 End;
 
+{ Build an offline mail packet. }
 Procedure MakeQwkPacket(QwkFileName:String);
 Type
  NdxRecord = Record
-  MsgPointer:LongInt;
-  Conference:Byte;
+  MsgPointer:LongInt;  { Message position in packet }
+  Conference:Byte;  { Offline conference number }
  End;
 
+ { Pad a QWK block to 128 bytes. }
  Function Pad128(InStr:String):String;
  Begin
   While Length(InStr) < 128 do InStr := InStr+' ';
   Pad128 := InStr;
  End;
 
+ { Pad with zeroes. }
  Function Pad0(InStr:String):String;
  Begin
   While Length(InStr)<3 do InStr:='0'+InStr;
@@ -382,47 +390,50 @@ Type
  End;
 
 Var
- TextFile:Text;
- ArcNum:Byte;
- Abort, Next, SavePause, Ok, NoSpace:Boolean;
- ErrorCode,BoardTotal:Integer;
+ TextFile:Text;  { Working text stream }
+ ArcNum:Byte;  { Archive format number }
+ Abort, Next, SavePause, Ok, NoSpace:Boolean;  { Loop control, cancellation and selection state }
+ ErrorCode,BoardTotal:Integer;  { I/O status, Area count }
 
  BoardCount, SaveMsgBoard:Integer;   (* Used To Be Byte 96á0 *)
- TempCtlFile, ControlFile, MessageFile:Text;
+ TempCtlFile, ControlFile, MessageFile:Text;  { Working text stream }
  Ndx:NdxRecord;
- NdxF:File of NdxRecord;
+ NdxF:File of NdxRecord;  { File of ndx record records }
 
- DestDir, ReadStr:String;
- NdxFName, WorkDir:String;
+ DestDir, ReadStr:String;  { Packet destination directory, Input line }
+ NdxFName, WorkDir:String;  { Packet index filename, Working directory }
 
- PacketHeader, MessageHeader:String[128];
+ PacketHeader, MessageHeader:String[128];  { Packet identification block, QWK header block }
 
- BlockCount:LongInt;
+ BlockCount:LongInt;  { Number of data blocks }
 
+ { Add a message to the packet. }
  Procedure AddPacket(MsgNum : LongInt);
  Var
-  TotLen : LongInt;
-  WorkBlocks, TempMsgBlocks, MsgBlocks, MsgHTotalBlocks : LongInt;
+  TotLen : LongInt;  { Combined length }
+  WorkBlocks, TempMsgBlocks, MsgBlocks, MsgHTotalBlocks : LongInt;  { Packet block count }
 
-  MsgHFlag:String[1];
-  MsgHNumber:String[7];
+  MsgHFlag:String[1];  { QWK status byte }
+  MsgHNumber:String[7];  { QWK message number }
 
-  MsgHDate:String[8];
-  MsgHTime:String[5];
-  MsgHTo, MsgHFrom, MsgHSubject:String[25];
-  MsgHPassword:String[12];
-  MsgHRefNumber:String[8];
-  MsgHBlocks:String[6];
+  MsgHDate:String[8];  { QWK date }
+  MsgHTime:String[5];  { QWK time }
+  MsgHTo, MsgHFrom, MsgHSubject:String[25];  { QWK recipient, QWK sender, QWK subject }
+  MsgHPassword:String[12];  { QWK password field }
+  MsgHRefNumber:String[8];  { QWK reply reference }
+  MsgHBlocks:String[6];  { QWK block count }
 
 
+  { Unpack the date and time fields. }
   Procedure UnpackDateTime(pdtpp:packdatetimepp);
   Var
-   pdt:packdatetime;
-   dt:ldatetimerec;
+   pdt:packdatetime;  { Date and time stamp }
+   dt:ldatetimerec;  { Calendar and clock fields }
 
+   { Format a packet timestamp. }
    Function StrDT(i:Integer):String;
    Var
-    OutStr:string;
+    OutStr:string;  { Formatted output }
    Begin
     Str(i,OutStr);
     If (i<10) then OutStr:='0'+OutStr;
@@ -513,12 +524,13 @@ Var
   Close(MsgTxtF);
  End;
 
+  { Scan message areas for new posts. }
   Procedure ScanMessages(BoardNum:Integer);
   Var
-    TotNew, MsgNum:Word;
+    TotNew, MsgNum:Word;  { Result of HiMsg, Message number }
     b:Byte;
     SaveMConf,
-    WaitingOnly : Boolean;
+    WaitingOnly : Boolean;  { Limit to waiting mail }
 
   Begin
     If Board<>BoardNum then ChangeBoard(BoardNum);

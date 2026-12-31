@@ -42,15 +42,17 @@ implementation
 
 ******************************************************************************)
 
-var callfromarea:integer;
+var callfromarea:integer;  { Calling area }
 
+{ Present the caller's configuration options. }
 procedure cstuff(which,how:byte; var user:userrec);
-var done,done1:boolean;
-    try:integer;
-    fi:text;
+var done,done1:boolean;  { Loop exit flag }
+    try:integer;  { Attempt counter }
+    fi:text;  { Working text stream }
     s:astr;
     i:integer;
 
+  { Locate the selected area. }
   procedure findarea;
   var c:char;
   begin
@@ -61,6 +63,7 @@ var done,done1:boolean;
     done1:=TRUE;
   end;
   
+  { Edit address. }
   procedure doaddress;
   begin
     if (how=3) then prfmsg('CUSUNUE','')
@@ -73,10 +76,12 @@ var done,done1:boolean;
     end;
   end;
 
+  { Edit age. }
   procedure doage;
   var b:byte;
       s:astr;
 
+    { Check the numeric fields. }
     function numsok(s:astr):boolean;
     var i:integer;
     begin
@@ -100,6 +105,7 @@ var done,done1:boolean;
     if ((not done1) and (how=1)) then prfmsg('CUSDOBNG','');
   end;
 
+  { Edit ANSI display. }
   procedure doansi; {FIX}
   begin
     pr(#27+'[0;1;5;33;40mANSI test'); tc(14+128); writeln('ANSI test');
@@ -111,13 +117,14 @@ var done,done1:boolean;
     done1:=TRUE;
   end;
 
+  { Edit the caller computer description. }
   procedure docomputer;
-  var fp:text;
-      ctyp:array[1..31] of string[30];
+  var fp:text;  { Stream for systat.TextPath }
+      ctyp:array[1..31] of string[30];  { Choice type }
       i,n:integer;
       s,s1:astr;
       c:char;
-      abort,next,other,cexist:boolean;
+      abort,next,other,cexist:boolean;  { Cancellation requested, Skip to the next entry, Other flag, Existing color selection }
   begin
     other:=TRUE; cexist:=FALSE;
     assign(fp,systat.TextPath+'computer.txt');
@@ -163,12 +170,13 @@ var done,done1:boolean;
     end;
   end;
 
+  { Edit name. }
   procedure doname; {FIX w/ Strings}
   var i:integer;
       b:Byte;
       s1,s2:astr;
-      ufo:boolean;
-      u:UserRec;
+      ufo:boolean;  { User file was open }
+      u:UserRec;  { Caller account }
   begin
     s2:='';
     If (How <> 1) Then prfmsg('CUSNMU','');
@@ -226,6 +234,7 @@ var done,done1:boolean;
 {    if ((done) and (how=1)) then user.realname:=caps(s);}
   end;
 
+  { Edit phone. }
   procedure dophone;
   begin
     case how of
@@ -247,6 +256,7 @@ var done,done1:boolean;
     end;
   end;
 
+  { Change the caller's password. }
   procedure dopw;
   var t,s:astr;
       b : byte;
@@ -300,6 +310,7 @@ var done,done1:boolean;
     end;
   end;
 
+  { Edit the real name. }
   procedure dorealname;
   var i:integer;
   begin
@@ -319,6 +330,7 @@ var done,done1:boolean;
     end;
   end;
 
+  { Edit screen settings. }
   procedure doscreen;
   var v:string;
       bb:byte;
@@ -337,6 +349,7 @@ var done,done1:boolean;
     done1:=TRUE;
   end;
 
+  { Edit sex. }
   procedure dosex;
   var c:char;
   begin
@@ -355,6 +368,7 @@ var done,done1:boolean;
     done1:=TRUE;
   end;
 
+  { Edit the postal code. }
   procedure dozipcode;
   begin
     case how of
@@ -388,6 +402,7 @@ var done,done1:boolean;
     end;
   end;
 
+  { Configure the caller's mailbox. }
   procedure mailbox;
   begin
     if (nomail in user.ac) then begin
@@ -403,6 +418,7 @@ var done,done1:boolean;
     done1:=TRUE;
   end;
 
+  { Toggle ANSI display. }
   procedure tog_ansi;
   var c:char;
   begin
@@ -426,6 +442,7 @@ var done,done1:boolean;
     done1:=TRUE;
   end;
 
+  { Toggle color. }
   procedure tog_color;
   begin
     if (color in user.ac) then begin
@@ -438,6 +455,7 @@ var done,done1:boolean;
     done1:=TRUE;
   end;
 
+  { Toggle output pauses. }
   procedure tog_pause;
   begin
     if (pause in user.ac) then begin
@@ -450,6 +468,7 @@ var done,done1:boolean;
     done1:=TRUE;
   end;
 
+  { Toggle the input mode. }
   procedure tog_input;
   begin
     if (onekey in user.ac) then begin
@@ -462,6 +481,7 @@ var done,done1:boolean;
     done1:=TRUE;
   end;
 
+  { Toggle screen clearing between messages. }
   procedure tog_clsmsg;
   begin
     if (user.clsmsg) then begin
@@ -474,6 +494,7 @@ var done,done1:boolean;
     done1:=TRUE;
   end;
 
+  { Toggle AVATAR adjustment. }
   procedure tog_avadj;
   begin
     if (user.AvatarColorAdjust) then begin
@@ -486,6 +507,7 @@ var done,done1:boolean;
     done1:=TRUE;
   end;
 
+  { Toggle expert mode. }
   procedure tog_expert;
   begin
     if (novice in user.ac) then begin
@@ -500,13 +522,15 @@ var done,done1:boolean;
     done1:=TRUE;
   end;
 
+  { Edit the caller's color selections. }
   procedure chcolors;
   var s:astr;
       c,c1,c2:integer;
-      ch:char;
-      mcol,ocol:byte;
-      ctyp,done:boolean;
+      ch:char;  { Input character }
+      mcol,ocol:byte;  { Menu and original colors }
+      ctyp,done:boolean;  { Choice type, Loop exit flag }
 
+    { Select an attribute. }
     function colo(n:integer):astr;
     begin
       case n of
@@ -521,6 +545,7 @@ var done,done1:boolean;
       end;
     end;
 
+    { Draw a sample of the selected colors. }
     function dt(n:integer):astr;
     var s:astr;
     begin
@@ -530,6 +555,7 @@ var done,done1:boolean;
       dt:=s;
     end;
 
+    { Format a color setting. }
     function stf(n:integer):astr;
     var s:astr;
     begin
@@ -548,6 +574,7 @@ var done,done1:boolean;
       stf:=cstr(n)+'. '+mln(s,20);
     end;
 
+    { List configurable color entries. }
     procedure liststf;
     var c:integer;
     begin
@@ -597,6 +624,7 @@ var done,done1:boolean;
     done1:=TRUE;
   end;
 
+  { Check whether to pause output. }
   procedure checkwantpause;
   begin
     if pynq(getmsg('CUSSSPBQ','')) then
@@ -606,6 +634,7 @@ var done,done1:boolean;
     done1:=TRUE;
   end;
 
+  { Handle the wrapping option. }
   procedure ww(www:integer);
   begin
     If Not ((How=1) And ((www=7) Or (www=9))) then nl;

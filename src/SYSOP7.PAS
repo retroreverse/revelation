@@ -28,11 +28,12 @@ implementation
 Uses File0;
 
 Var
- menuchanged:boolean;
- x:integer;
- filv:text;
- MenuFile:text;
+ menuchanged:boolean;  { Unsaved edits }
+ x:integer;  { Selected entry }
+ filv:text;  { Working text stream }
+ MenuFile:text;  { Menu filename }
 
+{ Load the menu definition. }
 function readin:boolean;                    (* read in the menu file curmenu *)
 var s:astr;
     i:integer;
@@ -94,14 +95,16 @@ begin
   end;
 end;
 
+{ Edit menu definitions and commands. }
 procedure menu_edit;
 const showcmdtype:integer=1;
       menudata:boolean=FALSE;
-var nocsave,i,i1,i2,ii:integer;
+var nocsave,i,i1,i2,ii:integer;  { Saved command count }
     c:char;
-    abort,next:boolean;
-    s,scurmenu:astr;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
+    s,scurmenu:astr;  { Saved menu selection }
 
+  { Initialize a menu command. }
   procedure newcmd(n:integer);                          { new command stuff }
   begin
     with cmdr^[n] do begin
@@ -115,11 +118,13 @@ var nocsave,i,i1,i2,ii:integer;
     end;
   end;
 
+  { Move the selected menu entry. }
   procedure moveinto(i1,i2:integer);
   begin
     cmdr^[i1]:=cmdr^[i2];
   end;
 
+  { Show menu entries. }
   procedure mes;
   var s:astr;
       i:integer;
@@ -169,8 +174,9 @@ var nocsave,i,i1,i2,ii:integer;
     sysoplog('* Saved menu file: '+scurmenu);
   end;
 
+ { Delete a menu file. }
  procedure deletemenufile;
- var filename:string[8];
+ var filename:string[8];  { File name }
 
  begin   {Procedure DeleteMenuFile}
    NL;
@@ -195,8 +201,9 @@ var nocsave,i,i1,i2,ii:integer;
  End;   {Procedure DeleteMenuFile}
 
 
+ { Insert a menu file. }
  procedure insertmenufile;
- var filename:string[8];
+ var filename:string[8];  { File name }
  begin
    nl;
    sprompt('^5^1Enter Filename To Insert ^9[^21^9-^28 Chars^9]: ^1');
@@ -251,12 +258,14 @@ var nocsave,i,i1,i2,ii:integer;
    end else sprint('^7Nothing Done!');
  End;
 
+  { Modify a menu file. }
   Procedure EditMenuFile;
   var i,j,k:integer;
       c:char;
       b:byte;
       bb:boolean;
 
+    { Delete a command. }
     procedure memd(i:integer);                   (* delete command from list *)
     var x:integer;
     begin
@@ -266,6 +275,7 @@ var nocsave,i,i1,i2,ii:integer;
       end;
     end;
 
+    { Insert a command. }
     procedure memi(i:integer);             (* insert a command into the list *)
     var x:integer;
         s:astr;
@@ -278,6 +288,7 @@ var nocsave,i,i1,i2,ii:integer;
       end;
     end;
 
+    { Reposition a command. }
     procedure memp;
     var i,j,k:integer;
     begin
@@ -295,6 +306,7 @@ var nocsave,i,i1,i2,ii:integer;
       end;
     end;
 
+    { Show the flag letter or a dash. }
     function sfl(b:boolean; c:char):char;
     begin
       if (b) then sfl:=c else sfl:='-';
@@ -633,6 +645,7 @@ var nocsave,i,i1,i2,ii:integer;
     end;
   end;
 
+{ Align menu entries. }
 Function MenuAlign(InStr:string):string;
 Begin
  If pos('.',InStr)=0 then InStr:=mln(s,8)
@@ -641,11 +654,12 @@ Begin
 End;
 
 
+ { Show the menu directory. }
  Procedure MenuFileDir(FilePath,FileSpec:string);
  Var
-  NoFiles:boolean;
-  Count,Column,NumFiles:integer;
-  ShowStr:String;
+  NoFiles:boolean;  { Empty file selection }
+  Count,Column,NumFiles:integer;  { Number of entries, Screen column, File count }
+  ShowStr:String;  { Argument to sprint }
 
  Begin   {Procedure MenuFileDir}
   FilePath:=FilePath+FileSpec;

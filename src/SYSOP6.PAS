@@ -22,8 +22,9 @@ uses
   common,
   sysop1;
 
+{ Edit the event time. }
 function etim(time:integer):string;
-var hr,min,rem:integer; hrs,mins:string;
+var hr,min,rem:integer; hrs,mins:string;  { Result of time, Minutes component }
 begin
   hr:=time div 60; min:=time mod 60; rem:=hr*60+min;
   if (hr<10) then hrs:='0'+cstr(hr) else hrs:=cstr(hr);
@@ -31,19 +32,22 @@ begin
   if rem=time then etim:=hrs+':'+mins else etim:='??:??'
 end;
 
+{ Edit scheduled events. }
 procedure eventedit;
 const sepr9=#3#5+#3#9+':'+#3#5;
-var evf:file of eventrec;
+var evf:file of eventrec;  { File of event records }
     i1,i2,ii:integer;
     c:char;
-    abort,next:boolean;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
     s:astr;
 
+  { Format a switch as on or off. }
   function onoff(b:boolean):astr;
   begin
     if b then onoff:='On ' else onoff:='Off';
   end;
 
+  { Format active days. }
   function dactiv(l:boolean; days:byte; b:boolean):astr;
   const dayss:string[7]='SMTWTFS';
   var s:astr;
@@ -62,6 +66,7 @@ var evf:file of eventrec;
     dactiv:=s;
   end;
 
+  { Format inactive days. }
   function nactive(nodes:word):astr;     {iM Test 95á10}
   const nodess:string[9]='123456789';
   var s:astr;
@@ -74,6 +79,7 @@ var evf:file of eventrec;
     nactive:=s;
   end;
 
+  { Format the event schedule. }
   function schedt(l:boolean; c:char):astr;
   begin
     case c of
@@ -85,6 +91,7 @@ var evf:file of eventrec;
     end;
   end;
 
+  { Delete a scheduled event. }
   procedure eed(i:integer);
   var x:integer;
   begin
@@ -98,6 +105,7 @@ var evf:file of eventrec;
     end;
   end;
 
+  { Insert a scheduled event. }
   procedure eei(i:integer);
   var x:integer;
   begin
@@ -124,13 +132,14 @@ var evf:file of eventrec;
     end;
   end;
 
+  { Modify a scheduled event. }
   procedure eem;
   var ii,i,j:integer;
       c:char;
       s:astr;
       bb:byte;
       ww:word;
-      changed:boolean;
+      changed:boolean;  { Unsaved edits }
   begin
     prt('^5^1Begin Editing At Which Event ^9[^21^9-^2'+cstr(numevents)+'^9]: ^1'); inu(ii);
     c:=' ';
@@ -274,6 +283,7 @@ var evf:file of eventrec;
     end;
   end;
 
+  { Reposition a scheduled event. }
   procedure eep;
   var i,j,k:integer;
   begin

@@ -25,19 +25,21 @@ implementation
 
 Uses misc3,msg0,msg2;
 
+{ Start the caller session. }
 procedure logon;
-var ul:text;
-    vdata:file of vdatar;
-    u:userrec;
-    vd:vdatar;
+var ul:text;  { Working text stream }
+    vdata:file of vdatar;  { File of vdatar records }
+    u:userrec;  { Caller account }
+    vd:vdatar;  { Vote data }
     lo:array[1..8] of astr;
     s:astr;
     zz:string[5];
-    lng:longint;
-    num,lcts,hilc,vna,callsleft,ct,z,qq,rcode,giftpt,i,tempval:integer;
+    lng:longint;  { Data length }
+    num,lcts,hilc,vna,callsleft,ct,z,qq,rcode,giftpt,i,tempval:integer;  { Entry number, Last call timestamp, Hilc value, Calls still allowed, Process exit status, Bonus points }
     c:char;
-    dork,abort,lastinit,giveg:boolean;
+    dork,abort,lastinit,giveg:boolean;  { Cancellation requested, Last modem initialization, Giveg flag }
 
+  { Format the day description. }
   procedure day_desc(dat:astr; var gift:boolean);
   var d:astr;
   begin
@@ -62,6 +64,7 @@ var ul:text;
       sprompt('|15Happy Birthday |11Rick Hadsall |09[|14An Author of Revelation|09]');
   end;
 
+  { Check the caller birthday. }
   function checkbday:boolean;
   var i,j:integer;
   begin
@@ -77,11 +80,13 @@ var ul:text;
     checkbday:=FALSE;
   end;
 
+  { Test whether today differs from the birthday. }
   function bsince:boolean;
   begin
     bsince:=(not (copy(thisuser.bday,1,5)=copy(date,1,5)));
   end;
 
+  { Display birthday information. }
   procedure showbday(s:astr);
   begin
     nofile:=TRUE;
@@ -89,12 +94,14 @@ var ul:text;
     if (nofile) then printf('bday'+s);      {* birthday TODAY *}
   end;
 
+  { Compute time reserved for upcoming events. }
   procedure findchoptime;
-  var lng,lng2,lng3:LongInt;
+  var lng,lng2,lng3:LongInt;  { Data length, Intermediate totals }
 
+    { Calculate time spent online. }
     procedure onlinetime;
-    var dt:datetimerec;
-        secs:longint;
+    var dt:datetimerec;  { Calendar and clock fields }
+        secs:longint;  { Elapsed seconds }
     begin
       secs:=trunc(nsl);
       dt.day:=secs div 86400; secs:=secs-(dt.day*86400);
@@ -260,10 +267,11 @@ begin
   fastlogon:=FALSE;
 end;
 
+{ End the caller session. }
 procedure logoff;
-var ddt,dt:datetimerec;
-    i,tt,rcode:integer; doorf,oldinfof:file of dooruserrec;
-    oldinfo:dooruserrec;
+var ddt,dt:datetimerec;  { Calendar and clock fields }
+    i,tt,rcode:integer; doorf,oldinfof:file of dooruserrec;  { Transfer time, Process exit status, File of dooruser records }
+    oldinfo:dooruserrec;  { Account data for the door }
 begin
   if ((useron) and (usernum>0)) then
     if (exist('logoff.bat')) then begin
@@ -342,6 +350,7 @@ begin
 
 end;
 
+{ Perform end-of-day maintenance. }
 procedure endday;
 var d,i,tu,fu:integer;
 begin

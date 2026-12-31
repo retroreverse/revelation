@@ -30,11 +30,12 @@ implementation
 uses
   archive,lottery;
 
+{ Look up a caller in the user file. }
 procedure finduser(var s:astr; var usernum:integer);
-var usr,user:userrec;
-    nn:astr;
+var usr,user:userrec;  { Caller account }
+    nn:astr;  { Field being edited }
     i,ii,t:integer;
-    ufo:boolean;
+    ufo:boolean;  { User file was open }
 begin
   s:=''; usernum:=0;
   inputl(nn,36);
@@ -100,10 +101,11 @@ begin
   end;
 end;
 
+{ Send a short message. }
 procedure ssm(dest:integer; s:astr);
-var u:userrec;
+var u:userrec;  { Caller account }
     x:smr;
-    ufo:boolean;
+    ufo:boolean;  { User file was open }
 begin
   {$I-} reset(smf); {$I+}
   if (ioresult<>0) then rewrite(smf);
@@ -126,29 +128,32 @@ begin
 end;
 
 
+{ Remove a user search record. }
 procedure dsr(uname:astr);
 begin
  dec(systat.numusers); savesystat;
 end;
 
 
+{ Insert a user search record. }
 procedure isr(uname:astr; usernum:integer);
 begin
  inc(systat.numusers); savesystat;
 end;
 
+{ Handle the first logon. }
 procedure logon1st;
-var ul:text;
-    u:userrec;
-    zf:file of zlogrec;
-    fil:file of astr;
-    d1,d2:zlogrec;
+var ul:text;  { Stream for LogPath }
+    u:userrec;  { Caller account }
+    zf:file of zlogrec;  { File of zlog records }
+    fil:file of astr;  { File of astr records }
+    d1,d2:zlogrec;  { Activity log entry }
     s,s1:astr;
-    n,z,c1,num,rcode:integer;
+    n,z,c1,num,rcode:integer;  { I/O status, Process exit status }
     c:char;
-    abort:boolean;
-    TempLastCallF:File of LastCallRec;
-    CallCount:Integer;
+    abort:boolean;  { Cancellation requested }
+    TempLastCallF:File of LastCallRec;  { File of last call records }
+    CallCount:Integer;  { Loop index }
 
 begin
 

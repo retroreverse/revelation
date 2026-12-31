@@ -21,10 +21,10 @@ uses
 
 
 var
-  p:array[1..2] of integer;
-  ps:array[1..2] of astr;
-  cmdline:array[1..12] of string[57];
-  modemres:array[1..12] of string[25];
+  p:array[1..2] of integer;  { Message panel cursor }
+  ps:array[1..2] of astr;  { Pending panel text }
+  cmdline:array[1..12] of string[57];  { Command text }
+  modemres:array[1..12] of string[25];  { Modem reply }
 Const
   NumWindowLines:Byte=12;
 
@@ -44,9 +44,10 @@ procedure dophoneoffhook(showit:boolean);
 
 implementation
 
+  { Clear modem commands. }
   procedure blankcmnds;
     var
-     cnt:integer;
+     cnt:integer;  { Number of entries }
     begin
      for cnt:=1 to NumWindowLines do begin
       cmdline[cnt]:='';
@@ -54,6 +55,7 @@ implementation
      end;
     end;
 
+  { Refresh the BBS message panel. }
   Procedure ReWriteBBSMessages;
   Var
    i:integer;
@@ -85,6 +87,7 @@ implementation
    Window(1,1,80,25);
   end;
 
+  { Refresh the modem message panel. }
   Procedure RewriteModemMessages;
   Var
    i:Integer;
@@ -100,9 +103,10 @@ implementation
    Window(1,1,80,25);
   End;
 
+  { Append a BBS status line. }
   procedure addbbsmessage(message: string;rewriteit:boolean);
   var
-   cnt:integer; rwlf:text;
+   cnt:integer; rwlf:text;  { Number of entries, Stream for logpath }
   begin
     assign(rwlf,logpath+'REVELATE.LOG');
     {$I-} append(rwlf); {$I+}
@@ -123,6 +127,7 @@ implementation
     If rewriteit then rewritebbsmessages;
   end;
 
+  { Append a modem status line. }
   procedure addmodemmessage(message: string);
   Var
    i:Integer;
@@ -136,13 +141,14 @@ implementation
   end;
 
 
+{ Send the initialization command. }
 function sendmodeminit(s:astr;timeout:real):string;
 var
- elapsed:real;
- cnt:integer;
- result:string;
- done:boolean;
- tempin:char;
+ elapsed:real;  { Timer sample }
+ cnt:integer;  { Number of entries }
+ result:string;  { Operation result }
+ done:boolean;  { Loop exit flag }
+ tempin:char;  { Saved com_rx }
 begin
 
  for cnt:=1 to length(s) do begin
@@ -178,6 +184,7 @@ begin
 end;
 
 
+{ Send a command string to the modem. }
 procedure outmodemstring1(s:astr);
 var i:integer;
 begin
@@ -194,6 +201,7 @@ begin
   if (s<>'') then com_tx(^M);
 end;
 
+{ Send a command string to the modem. }
 procedure outmodemstring000(s:astr; showit:boolean);
 var i:integer;
 begin
@@ -212,15 +220,17 @@ begin
   com_tx(^M);
 end;
 
+{ Send a command string to the modem. }
 procedure outmodemstring(s:astr);
 begin
   outmodemstring000(s,TRUE);
 end;
 
+{ Disconnect the modem. }
 procedure dophonehangup(showit:boolean);
-var elapsed:real;
-    try,rcode:integer;
-    result:string;
+var elapsed:real;  { Timer sample }
+    try,rcode:integer;  { Attempt counter, Process exit status }
+    result:string;  { Operation result }
 begin
   if (connectspd<>'KB') then begin
     if showit then addbbsmessage(time+' Hanging up phone...',true);
@@ -251,11 +261,12 @@ begin
 }
 end;
 
+{ Take the modem off hook. }
 procedure dophoneoffhook(showit:boolean);
-var rl1:real;
+var rl1:real;  { Timer sample }
     c:char;
-    done:boolean;
-    result:string;
+    done:boolean;  { Loop exit flag }
+    result:string;  { Operation result }
 begin
  if showit then addbbsmessage(time+' Taking phone off-hook',true);
   delay(300); com_flush_rx;

@@ -21,13 +21,15 @@ function getuser:boolean;
 
 implementation
 
+{ Display the password prompt details. }
 Procedure PasswordInfoLine(InStr:string);
 Begin
  If Not Systat.LocalPass then CommandLine(InStr);
 End;
 
+{ Collect logon credentials. }
 procedure getpws(var ok:boolean; var tries:integer);
-var phone,pw,s:astr;
+var phone,pw,s:astr;  { Contact number, Access password }
 begin
   ok:=TRUE; echo:=FALSE;
   prfmsg('LOGGETPW','');
@@ -92,11 +94,12 @@ begin
   end;
 end;
 
+  { Initialize connection data. }
   Procedure SetupConnectInfo;
-  Var ModemStr  : String;
-      Key       : Char;
-      Elapsed   : Real;
-      EraseLen  : Byte;
+  Var ModemStr  : String;  { Argument to TxModem }
+      Key       : Char;  { Selection key }
+      Elapsed   : Real;  { Timer sample }
+      EraseLen  : Byte;  { Loop index }
 
   Begin
     prfmsg('LOGANSC','');
@@ -143,6 +146,7 @@ end;
     End;
   End;
 
+  { Check login permission. }
   Function SystemAccess:boolean;
   Begin
    SystemAccess:=FALSE;
@@ -153,10 +157,11 @@ end;
    End;
   End;
 
+{ Handle the pre-login menu. }
 procedure doshuttle;
-var TempPassword,s,cmd,pw,newmenucmd:astr;
-    tries,i,nocsave:integer;
-    gotname,noneedname,ok,cmdnothid,cmdexists:boolean;
+var TempPassword,s,cmd,pw,newmenucmd:astr;  { Saved systat.System1pw, Command text, Access password, Pending menu command }
+    tries,i,nocsave:integer;  { Attempt count, Saved command count }
+    gotname,noneedname,ok,cmdnothid,cmdexists:boolean;  { Caller supplied a name, Skip name prompt, Operation succeeded, Command visible to caller, Matching command present }
     c:char;
 begin
 
@@ -279,13 +284,15 @@ begin
   until (validlogin) or (hangup);
 end;
 
+{ Load the access settings for logon. }
 procedure getacsuser(eventnum:integer; acsreq:astr);
-var user:userrec;
+var user:userrec;  { Caller account }
     r:real;
-    s,pw:astr;
-    cp,un,i:integer;
+    s,pw:astr;  { Access password }
+    cp,un,i:integer;  { Account number }
     c:char;
 
+  { Erase the preceding character. }
   procedure dobackspace;
   begin
     dec(cp);
@@ -363,14 +370,15 @@ begin
   end;
 end;
 
+{ Identify the connecting caller. }
 function getuser:boolean;
-var lockpw,pw,s,phone,newusername,acsreq:astr;
-    lng:longint;
-    tries,i,ttimes,z,zz,eventnum:integer;
-    done,nu,ok,toomuch,wantnewuser,acsuser:boolean;
-    SystemCheck:char;
-    oldinfof,doorf:file of dooruserrec;
-    oldinfo,door:dooruserrec;
+var lockpw,pw,s,phone,newusername,acsreq:astr;  { Field being edited, Access password, Contact number, Name for the new account, Required access expression }
+    lng:longint;  { Data length }
+    tries,i,ttimes,z,zz,eventnum:integer;  { Attempt count, Selected event }
+    done,nu,ok,toomuch,wantnewuser,acsuser:boolean;  { Loop control, cancellation and selection state }
+    SystemCheck:char;  { System access result }
+    oldinfof,doorf:file of dooruserrec;  { File of dooruser records }
+    oldinfo,door:dooruserrec;  { Account data for the door }
 
 begin
   CurrentSystem:=1;

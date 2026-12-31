@@ -9,12 +9,13 @@
  º ú                                                                        ú º
  ÓÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ½}
 
+{ Locate registration information. }
 Function FindRegCode(BoardName : String;
                      SysOpName : String;
                      Nodes     : Integer) : String;
 
-Var Work   : String;
-    Code   : String;
+Var Work   : String;  { Result of AllCaps }
+    Code   : String;  { Result code }
     b      : Byte;
     i      : Integer;
 

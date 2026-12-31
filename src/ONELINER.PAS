@@ -25,12 +25,13 @@ type
   OneRec = string;  {Only 15 Oneliners Max Now, Possible Of As Many As We Want
                      Possible Sysop Option Maybe!}
 var
-  amtoneliners:integer;
+  amtoneliners:integer;  { Stored one-line messages }
 
+{ List one-line messages. }
 Procedure List;
 Var
-  OneFil:File Of OneRec;
-  One:OneRec;
+  OneFil:File Of OneRec;  { File of one records }
+  One:OneRec;  { One-line message }
   I:Integer;
 Begin
   prfmsg('ONEHEADR','');
@@ -52,10 +53,11 @@ Begin
   prfmsg('ONEBOTM','');
 End;
 
+{ Post a one-line message. }
 Procedure Add;
 var
-  OneFil:File Of OneRec;
-  One,TempOne:OneRec;
+  OneFil:File Of OneRec;  { File of one records }
+  One,TempOne:OneRec;  { One-line message }
   I,J:Integer; Temp:String;
 begin
   {$I-}
@@ -79,6 +81,7 @@ begin
   Close(OneFil);
 end;
 
+{ Browse or post one-liners. }
 Procedure OneLiners;
 Begin
   AmtOneLiners:=-1;

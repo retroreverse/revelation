@@ -22,21 +22,22 @@ uses
 
 type
   wallrec = record
-    line1,line2,line3:string;
-    name:string[40];
+    line1,line2,line3:string;  { Wall message lines }
+    name:string[40];  { Display name }
   end;
   {The new wallrecord}
 
 var
-  filename:string[80];
+  filename:string[80];  { File name }
 
+{ Display wall entries. }
 Procedure Readit;
 var
-  Infix : file of wallrec;
-  wall:wallrec;
-  I,current : byte;
-  readstring : string [80];
-  abort,next:boolean;
+  Infix : file of wallrec;  { File of wall records }
+  wall:wallrec;  { Record for wall }
+  I,current : byte;  { Current selection }
+  readstring : string [80];  { Input line }
+  abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 
 begin
   {$I-}
@@ -65,10 +66,11 @@ begin
   end;
 end;
 
+{ Append a wall message. }
 Procedure Appendit;
 var
-  Outer : file of wallrec;
-  wall:wallrec;
+  Outer : file of wallrec;  { File of wall records }
+  wall:wallrec;  { Buffer to initialize }
 begin
   {$I-}
   assign(outer,filename);
@@ -94,6 +96,7 @@ begin
   Close(Outer);
 end;
 
+{ Run the public wall menu. }
 procedure mainwall;
 begin
   filename:=systat.systempath+'wall.msg';

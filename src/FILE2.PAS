@@ -1,3 +1,4 @@
+{ File copying and relocation. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S+,V-}
 unit file2;
 
@@ -15,15 +16,17 @@ procedure movefile(var ok,nospace:boolean; showprog:boolean;
 
 implementation
 
+{ Copy the selected file. }
 procedure copyfile(var ok,nospace:boolean; showprog:boolean;
 									 srcname,destname:astr);
-var buffer:array[1..16384] of byte;
+var buffer:array[1..16384] of byte;  { I/O buffer }
 		fs,dfs:longint;
-		nrec,i:integer;
-		src,dest:file;
+		nrec,i:integer;  { Destination record }
+		src,dest:file;  { Working binary file, Destination address }
 
+	{ Process the file date. }
 	procedure dodate;
-	var r:registers;
+	var r:registers;  { DOS or BIOS register block }
 			od,ot,ha:integer;
 	begin
 		srcname:=srcname+#0;
@@ -71,6 +74,7 @@ begin
 	end;
 end;
 
+{ Replace all matching substrings. }
 function substall(src,old,new:astr):astr;
 var p:integer;
 begin
@@ -85,17 +89,19 @@ begin
   substall:=src;
 end;
 
+{ Move a listing line. }
 procedure movline(var src:astr; s1,s2:astr);
 begin
   src:=substall(src,'@F',s1);
   src:=substall(src,'@I',s2);
 end;
 
+{ Relocate the selected file. }
 procedure movefile(var ok,nospace:boolean; showprog:boolean;
                    srcname,destname:astr);
-var dfs,dft:integer;
-    f:file;
-		s,s1,s2,s3,opath:astr;
+var dfs,dft:integer;  { Result of freek }
+    f:file;  { Stream for srcname }
+		s,s1,s2,s3,opath:astr;  { Original directory }
 begin
   ok:=TRUE; nospace:=FALSE;
 

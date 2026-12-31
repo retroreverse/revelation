@@ -27,21 +27,24 @@ procedure chbds;
 
 Implementation
 
+{ List accessible message areas. }
 Procedure mbaselist;
-var AreaFileName,s1,os:astr;
-    TotMessages,b,b2,i,nd:integer;
-    AreaListF:text;
-    mixr:msgindexrec;
-    InF:Text;
+var AreaFileName,s1,os:astr;  { Area list filename, Original string }
+    TotMessages,b,b2,i,nd:integer;  { Message count }
+    AreaListF:text;  { Working text stream }
+    mixr:msgindexrec;  { Message index entry }
+    InF:Text;  { Working text stream }
 
 
+  { List the available areas. }
   Procedure AreaList;
   Var
-    Acc,Abort,Next,FoundFile:Boolean;
-    InF:Text;
-    AreaFile,Temp,Work:String;
-    BoardNum,BType:String[5];
+    Acc,Abort,Next,FoundFile:Boolean;  { Cancellation requested, Skip to the next entry, Match located }
+    InF:Text;  { Working text stream }
+    AreaFile,Temp,Work:String;  { Area file text, Work text }
+    BoardNum,BType:String[5];  { Area number, Board type }
 
+    { Format a Boolean as yes or no. }
     Function YesNo(InBoo:Boolean):String;
     Begin
       If InBoo then YesNo:='Yes'
@@ -114,6 +117,7 @@ begin
   if (nd=0) then prfmsg('MBNOBASE','');
 end;
 
+{ Switch the active message area. }
 procedure mbasechange(var done:boolean; mstr:astr);
 var s:astr;
     i,temp:integer;
@@ -162,9 +166,11 @@ begin
 end;
 
 
+{ Show message area statistics. }
 procedure mbasestats;
 var s:astr;
 
+  { Show a value or mark it absent. }
   function dv(s:string; b:boolean):string; (* Determine Variable *)
   begin
     if (b) then dv:=s else dv:='None.';
@@ -194,11 +200,12 @@ begin
   end;
 end;
 
+{ Change the active message area. }
 procedure chbds;
 var s,z:astr;
     i:integer;
-    done:boolean;
-    tempboard:integer;
+    done:boolean;  { Loop exit flag }
+    tempboard:integer;  { Previous selection to restore }
 begin
   if (novice in thisuser.ac) then mbaselist;
   done:=FALSE;

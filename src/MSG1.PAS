@@ -32,6 +32,7 @@ Procedure MoveMsg(MsgNum: LongInt; DestBoard:integer);
 Implementation
 uses scrlbk;
 
+{ Advance the message read pointer. }
 Procedure UpdatePtr(MsgNum:LongInt; MsgIdx:MsgIndexRec;var ZscanUP:boolean);
 Begin
   Reset(MsgIdxF, SizeOf(MsgIndexRec));
@@ -47,12 +48,14 @@ Begin
   End;
 End;
 
+{ Test whether the message addresses this caller. }
 Function ToUser(TestMsgIdx: MsgIndexRec): Boolean;
 Begin
   If MsgNameMatch(TestMsgIdx.ToInfo.UserName, ThisUser.Name, ThisUser.RealName)
     Then ToUser := TRUE Else ToUser := FALSE;
 End;
 
+{ Determine anonymity settings. }
 Function WhatAnon(AnonTyp:Byte; s:String) : String;
 Begin
   Case AnonTyp Of
@@ -64,11 +67,12 @@ Begin
   WhatAnon := s;
 End;
 
+{ Load the selected prompt. }
 Function LoadConfigurablePrompt:String;
 Var
- InF:Text;
- FoundFile:Boolean;
- HeaderFile:String;
+ InF:Text;  { Stream for HeaderFile }
+ FoundFile:Boolean;  { Match located }
+ HeaderFile:String;  { Message header path }
 
 Begin
   If ThisUser.HeaderNumber>0 then begin
@@ -85,30 +89,32 @@ Begin
   End Else LoadConfigurablePrompt:='';
 End;
 
+{ Display messages and handle reader commands. }
 Procedure ViewMsg(MsgNum:LongInt; Var Abort: Boolean); {* Pass Actual .IDX Number *}
 Var
-  MsgIdx      : MsgIndexRec;
+  MsgIdx      : MsgIndexRec;  { Message index entry }
   s1, s2,
   WorkStr1,
   WorkStr2,
   Work,
   ReadStr,
-  HeaderFile  : String;
+  HeaderFile  : String;  { Message header path }
   Public,
   SeeAnon,
   FoundFile,
-  Next        : Boolean;
+  Next        : Boolean;  { Skip to the next entry }
   Author,
   Destination,
-  Subject     : String[30];
-  UserNote    : String[25];
-  InF         : Text;
-  BodyCount   : Integer;
-  TotLen      : LongInt;
+  Subject     : String[30];  { Message subject }
+  UserNote    : String[25];  { Caller note }
+  InF         : Text;  { Working text stream }
+  BodyCount   : Integer;  { Message body length }
+  TotLen      : LongInt;  { Combined length }
   QuotePos,
   QuoteColor,
-  TxtColor,pass    : Byte;
+  TxtColor,pass    : Byte;  { Message text attribute, Pass number }
 
+  { Process deletion while reading. }
   function readdelete:boolean;
   var tmp:boolean;
   begin
@@ -268,23 +274,26 @@ Begin
 End;
 
 
+{ Store the message in the base. }
 Procedure WriteMsg(ReplyToNum: LongInt; ForcedDestination, ForcedTitle: String; EMail: Boolean);
-Var Ok         : Boolean;
+Var Ok         : Boolean;  { Operation succeeded }
     TempMsgIdx,
-    MsgIdx     : MsgIndexRec;
-    ValidName  : Boolean;
+    MsgIdx     : MsgIndexRec;  { Message index entry }
+    ValidName  : Boolean;  { Name accepted }
     i,
-    UserCount  : Integer;
+    UserCount  : Integer;  { Number of accounts }
 
+  { Report why the request cannot proceed. }
   Procedure Nope(s,v:String);
   Begin
    If Ok Then prfmsg(s,v);
    Ok:=FALSE;
   End;
 
+  { Update related message counts. }
   Procedure IncrementOther;
-  Var tmpu:userrec; d:boolean;
-      tmpuf:file of userrec;
+  Var tmpu:userrec; d:boolean;  { Caller account }
+      tmpuf:file of userrec;  { File of caller accounts }
   Begin
     assign(tmpuf,systat.systempath+'USER.LST');
     reset(tmpuf); d:=FALSE;
@@ -392,13 +401,15 @@ Begin
   End;
 End;
 
+{ Post a message to the current area. }
 Procedure PostMsg(ForcedDestination, ForcedTitle: String);
 Begin
   WriteMsg(-1, ForcedDestination, ForcedTitle, FALSE);
 End;
 
+{ Send private mail. }
 Procedure SendEMail(ForcedDestination, ForcedTitle: String);
-Var SavBoard : Integer;
+Var SavBoard : Integer;  { Saved Board }
 Begin
   SavBoard:=Board;
 
@@ -411,23 +422,24 @@ End;
 
 
 
+{ Read the selected message. }
 Procedure DoRead(Var Quit:Boolean; StartMsgNum:Word; WaitingOnly, IsNewScan: Boolean);  {* Undefined *}
-Var Done          : Boolean;
+Var Done          : Boolean;  { Loop exit flag }
     ValidCmds,
     WorkStr,
     TempString,
-    CmdStr        : String;
-    Cmd           : Char;
+    CmdStr        : String;  { Command line }
+    Cmd           : Char;  { Command key }
 
     FirstMsg,
     LastMsg,
     WorkMsgNum,
     GetMsg1,
-    MsgNum        : LongInt;
+    MsgNum        : LongInt;  { Message number }
     EditAuthor,
     TempConf,
     ThreadCode,
-    TotLoad       : Integer;
+    TotLoad       : Integer;  { Total entries loaded }
     B,
     Compress,
     PubReply,
@@ -436,13 +448,14 @@ Var Done          : Boolean;
     Abort, Ok,
     ShowMsg,
     WasOut,
-    ZScanUp       : Boolean;
+    ZScanUp       : Boolean;  { Update scan pointer }
     MIdx,
-    MsgIdx        : MsgIndexRec;
+    MsgIdx        : MsgIndexRec;  { Message index entry }
     ExtractedMsgF : Text;    {was 'T'}
 
 {label penis;  What is this doing here?}
 
+  { Check the message number bounds. }
   Procedure CBounds;
   Begin
     WasOut:=((MsgNum<0) or (MsgNum>Msg_Total-1));
@@ -451,13 +464,14 @@ Var Done          : Boolean;
       Else If (MsgNum<0) Then MsgNum:=0;
   End;
 
+  { Scan message subject lines. }
   Procedure ScanTitles;
-  Var MIdx:MsgIndexRec;
-      S,Alias:String;
-      FTo,FFrom,FTit:String;
-      FCtr,FZ1,FZ2,FL,FL2,FL3:Integer;
-      J,NumDone:Word;
-      Public,SeeAnon,Abort,Next,NDone:Boolean;
+  Var MIdx:MsgIndexRec;  { Message index entry }
+      S,Alias:String;  { Result of AllCaps }
+      FTo,FFrom,FTit:String;  { File recipient, Result of FromInfo.UserName, Result of MIdx.Title }
+      FCtr,FZ1,FZ2,FL,FL2,FL3:Integer;  { Fctr value, Archive file list }
+      J,NumDone:Word;  { Entries processed }
+      Public,SeeAnon,Abort,Next,NDone:Boolean;  { Publicly visible, Result of AACS, Cancellation requested, Skip to the next entry, Ndone flag }
 
   Begin
     ZscanUP :=FALSE;
@@ -561,12 +575,14 @@ Var Done          : Boolean;
     prfmsg('MBTITSCB','');
   End;
 
+  { Navigate a reply thread. }
   Function Threading(Forward:Boolean;TTit:String):Integer;
-  Var MIdx:MsgIndexRec;
-      MTit:String;
-      TempReturn,MNum:Integer;
-      Abort,Next,NDone:Boolean;
+  Var MIdx:MsgIndexRec;  { Message index entry }
+      MTit:String;  { Message title }
+      TempReturn,MNum:Integer;  { Temp return value, Message number }
+      Abort,Next,NDone:Boolean;  { Cancellation requested, Skip to the next entry, Ndone flag }
 
+    { Check the message number range. }
     Procedure CBound;
     Begin
       WasOut:=((MNum<0) or (MNum>Msg_Total-1));
@@ -575,9 +591,10 @@ Var Done          : Boolean;
         Else If (MNum<0) Then MNum:=0;
     End;
 
+    { Test the current message against search criteria. }
     Function Match:Boolean;
     Var Temp:String;
-        LthM,LthT,C:Integer;
+        LthM,LthT,C:Integer;  { Header and text lengths }
 
     Begin
       Match:=FALSE; Temp:='';
@@ -627,11 +644,12 @@ Var Done          : Boolean;
     Threading:=TempReturn;
   End;
 
+  { Read a scan command from the allowed choices. }
   procedure scaninput(var s:string; allowed:string);
-  var os:string;
+  var os:string;  { Original string }
       i:integer;
       c:char;
-      gotcmd:boolean;
+      gotcmd:boolean;  { Command selected }
   begin
     gotcmd:=FALSE; s:='';
     repeat
@@ -660,6 +678,7 @@ Var Done          : Boolean;
 
 {UpDatePtr cut here}
 
+  { Toggle a message attribute. }
   Procedure ToggleAttr(Attribute: Word; OnStr, OffStr: String);
 
   Begin
@@ -687,8 +706,10 @@ Var Done          : Boolean;
   End;
 
 
+  { Keep the position within bounds. }
   Procedure CheckBounds;
 
+    { Move to the preceding message. }
     Procedure LastMessage;
     Begin
       WorkMsgNum := MsgNum;
@@ -708,6 +729,7 @@ Var Done          : Boolean;
       End;
     End;
 
+    { Move to the next message. }
     Procedure NextMessage;
     Begin
       WorkMsgNum := MsgNum;
@@ -785,6 +807,7 @@ Var Done          : Boolean;
     GetMsg1 := 0;
   End;
 
+  { Determine scan limits. }
   Procedure ScanFirstLast;
   Begin
     If WaitingOnly Then Begin
@@ -826,6 +849,7 @@ Var Done          : Boolean;
     End;
   End;
 
+  { Return the message count. }
   Procedure MsgTotal;
   Begin
     If Compress And WaitingOnly Then Msg_Total := GetMsgTotal(ThisUser.Name, ThisUser.RealName)
@@ -1103,8 +1127,9 @@ Begin
 End;
 
 
+{ Display messages and handle reader commands. }
 Procedure ReadMsgs(WaitingOnly: Boolean);
-Var Quit : Boolean;
+Var Quit : Boolean;  { Loop exit flag }
 Begin
   LoadBoard(Board);
   if (memboard.msgstatus=0) and (connectspd<>'KB') then waitingonly:=TRUE;
@@ -1114,11 +1139,12 @@ Begin
 End;
 
 
+{ Compose a reply. }
 Procedure ReplyMsg(MsgNum: LongInt; Public: Boolean);
-Var QuoteF  : Text;
-    MsgIdx  : MsgIndexRec;
-    TotLen  : LongInt;
-    ReadStr : String;
+Var QuoteF  : Text;  { Output text stream }
+    MsgIdx  : MsgIndexRec;  { Message index entry }
+    TotLen  : LongInt;  { Combined length }
+    ReadStr : String;  { Input line }
 
 Begin
   Assign(QuoteF, 'MSGTMP');
@@ -1151,14 +1177,16 @@ Begin
 End;
 
 
+{ Look for new messages. }
 Procedure NewScanMsgs(Options:String);
-Var SavBoard    : Integer;
+Var SavBoard    : Integer;  { Saved board }
     Next,
-    Quit        : Boolean;
-    MsgNum      : LongInt;
-    MsgIdx      : MsgIndexRec;
-    WaitingOnly : Boolean;
+    Quit        : Boolean;  { Loop exit flag }
+    MsgNum      : LongInt;  { Message number }
+    MsgIdx      : MsgIndexRec;  { Message index entry }
+    WaitingOnly : Boolean;  { Limit to waiting mail }
 
+  { Scan one board for new messages. }
   Procedure NewScanBoard(BoardNumber: Integer);
   Begin
     If Not Quit Then Begin
@@ -1192,6 +1220,7 @@ Var SavBoard    : Integer;
     End;
   End;
 
+  { Scan all boards for new messages. }
   Procedure NewScanAllBoards;
   Var b:longint;
   Begin
@@ -1221,6 +1250,7 @@ Begin
   LoadBoard(Board);
 End;
 
+{ Move a message to another area. }
 Procedure MoveMsg(MsgNum:LongInt; DestBoard: integer);   {* Pass Actual .IDX Number *}
 
 {
@@ -1231,13 +1261,13 @@ Procedure MoveMsg(MsgNum:LongInt; DestBoard: integer);   {* Pass Actual .IDX Num
 
 var s           : string;
     i           : integer;
-    MsgIdx      : MsgIndexRec;
-    ReadStr     : String;
-    BodyCount   : Integer;
-    TotLen      : LongInt;
-    TempMsgTxtF : Text;
+    MsgIdx      : MsgIndexRec;  { Message index entry }
+    ReadStr     : String;  { Input line }
+    BodyCount   : Integer;  { Message body length }
+    TotLen      : LongInt;  { Combined length }
+    TempMsgTxtF : Text;  { Stream for TempMsgTxt }
     TempMsgTxt  : String;   {NAME of above file}
-    origboard   : integer;
+    origboard   : integer;  { Saved Board }
 
 begin
   if (mso) then begin

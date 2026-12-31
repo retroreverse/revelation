@@ -27,12 +27,13 @@ Const
  TempRumorFileName:String[10]='RUMORS.$$$';
 
 Var
- RumorNum:integer;
- s:string[3];
- tmprumorf:file of rumorrec;
- tmprumor:rumorrec;
- NoRumors:boolean;
+ RumorNum:integer;  { Rumor index }
+ s:string[3];  { Rumor selection text }
+ tmprumorf:file of rumorrec;  { File of rumor records }
+ tmprumor:rumorrec;  { Rumor entry }
+ NoRumors:boolean;  { No rumors available }
 
+{ Display a rumor. }
 Procedure Rumor_View(RumorNum:integer);
 Var
  s:string;
@@ -69,6 +70,7 @@ Begin
  prfmsg('RURUMOR',s);
 End;
 
+{ Post a rumor. }
 Procedure Rumor_Add;
 Var
  s:string;
@@ -128,12 +130,13 @@ Begin
 End;
 
 
+{ List available rumors. }
 Procedure Rumor_List;
 Var
  Temp,
  Count,
- Range:integer;
- AuthorStr:String[21];
+ Range:integer;  { Selection limits }
+ AuthorStr:String[21];  { Result of Rumor.Author }
 
 Begin
   NoRumors:=FALSE;
@@ -213,8 +216,10 @@ Begin
 End;
 
 
+{ Select a rumor for removal. }
 Procedure Rumor_Delete;
 
+  { Remove the selected rumor. }
   Procedure DeleteIt(DeleteNum:integer);
   Var
     i:integer;

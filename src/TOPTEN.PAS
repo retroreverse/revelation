@@ -23,6 +23,7 @@ implementation
 uses crt,dos,common,tmpcom,myio;
 
 
+{ Compute the ranking ratio. }
 function ratio(x1,x2:longint):integer;
 var x3:integer;
     y3:real;
@@ -34,29 +35,32 @@ Begin
 	ratio:=x3;
 end;
 
+{ Display caller rankings. }
 procedure TopTenn(eatshit:byte);
 type HighestPCR=record
-       Name:astr;
-       PCR:longint;
+       Name:astr;  { Display name }
+       PCR:longint;  { Ranking ratio }
      end;
      Tp=Array[1..10] of HighestPCR;
-Var done,thiscom,foundfile:boolean;
-    TMPrec:userrec;
+Var done,thiscom,foundfile:boolean;  { Loop exit flag, Thiscom flag, Match located }
+    TMPrec:userrec;  { Caller account }
     Uploaders,LameUploaders,Downloaders,LameDownloaders,Posters,GoodUls,
     BadUls,GoodDls,BadDls,LamePosters,GoodPosts,BadPosts,GoodCalls,
-    BadCalls:Tp;
+    BadCalls:Tp;  { Excluded calls }
     X1:Integer;
-    menufile:string;
-    input:astr;
+    menufile:string;  { Menu filename }
+    input:astr;  { Input buffer }
     dummy:char;
-    uf:file of userrec;
+    uf:file of userrec;  { File of caller accounts }
 
+  { Initialize ranking data. }
   Procedure InitIt(where:byte);
-  Var Cnt:integer;
+  Var Cnt:integer;  { Number of entries }
 
+    { Sort entries by rank. }
     Procedure SortIt(Var ArofIt:Tp; Tempo:LongInt; UpOrDown:Boolean);
-    Var Cnt,I:integer;
-        quick:integer;
+    Var Cnt,I:integer;  { Number of entries }
+        quick:integer;  { Short ranking display }
     Begin
       If where=0 then quick:=10 Else Quick:=5;
       Done:=False;
@@ -153,8 +157,9 @@ Var done,thiscom,foundfile:boolean;
       End;
     End;
 
+     { Display the ranked results. }
      Procedure ShowSomething(TempOr:Tp; ToSay:astr; SayK:Byte);
-     Var Cnt,Ctr:integer;
+     Var Cnt,Ctr:integer;  { Number of entries, Entry counter }
          Out:astr;
      Begin
        If (pos('Y',allcaps(getmsg('TTCLEAR2','')))>0) then cls;
@@ -169,6 +174,7 @@ Var done,thiscom,foundfile:boolean;
        dummy:=gimmekey(thiscom);
      End;
 
+     { Display the top five entries. }
      Procedure REVWAY(TempOr:Tp; Tosay:astr; SayK:Byte; Whatit:astr); (* The Only Way *)
      Var number,ctr:byte;     (* This Procedure Is The Quick Top-Fives *)
          out:astr;            (* We Have Shitty Proc Names/Var Names. Sorry *)
@@ -250,26 +256,29 @@ Begin
   close(uf);
 end;
 
+{ Generate the caller leaderboard. }
 procedure TopTen1(Which,HowMany:Byte);
 type HighestPCR=record
-       Name:astr;
-       PCR:longint;
+       Name:astr;  { Display name }
+       PCR:longint;  { Ranking ratio }
      end;
      Tp=Array[1..10] of HighestPCR;
 
-Var done,thiscom:boolean;
-    TMPrec:userrec;
+Var done,thiscom:boolean;  { Loop exit flag, Thiscom flag }
+    TMPrec:userrec;  { Caller account }
     Uploaders,LameUploaders,Downloaders,LameDownloaders,Posters,GoodUls,
     BadUls,GoodDls,BadDls,LamePosters,GoodPosts,BadPosts,GoodCalls,
-    BadCalls:Tp;
+    BadCalls:Tp;  { Excluded calls }
     dummy:char;
-    uf:file of userrec;
+    uf:file of userrec;  { File of caller accounts }
 
+  { Initialize ranking data. }
   Procedure InitIt;
-  Var Cnt:integer;
+  Var Cnt:integer;  { Number of entries }
 
+    { Sort entries by rank. }
     Procedure SortIt(Var ArofIt:Tp; Tempo:LongInt; UpOrDown:Boolean);
-    Var Cnt,I:integer;
+    Var Cnt,I:integer;  { Number of entries }
 
     Begin
       Done:=FALSE;
@@ -349,8 +358,9 @@ Var done,thiscom:boolean;
     End;
   End;
 
+   { Display the ranked results. }
    Procedure ShowSomething(TempOr:Tp; ToSay:astr; SayK:Byte);
-   Var Cnt,Ctr:integer;
+   Var Cnt,Ctr:integer;  { Number of entries, Entry counter }
        Out:astr;
 
    Begin

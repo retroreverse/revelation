@@ -35,9 +35,10 @@ Procedure domenucommand(var done:boolean; cmd:string; var newmenucmd:string);
 
 Implementation
 
+{ Load the menu definition. }
 Procedure readin2;
 var s:string;
-    nacc:boolean;
+    nacc:boolean;  { Access denied }
 begin
   readin;
   nacc:=FALSE;
@@ -62,18 +63,20 @@ begin
   end;
 end;
 
+{ Check the forced menu level. }
 procedure checkforcelevel;
 begin
   if (chelplevel<menur.forcehelplevel) then chelplevel:=menur.forcehelplevel;
 end;
 
+{ Read the caller's menu choice. }
 procedure getcmd(var s:string);
-var arrowstr, validkeys, validbarkeys, s1,ss,oss,shas0,shas1:string;
-    i,newarea:integer;
-    firstc,c,cc:char;
-    oldco:byte;
+var arrowstr, validkeys, validbarkeys, s1,ss,oss,shas0,shas1:string;  { Navigation sequence, Accepted menu keys, Shas0 text, Shas1 text }
+    i,newarea:integer;  { Selected destination area }
+    firstc,c,cc:char;  { Argument to upcase, Command character }
+    oldco:byte;  { Saved curco }
     savarrowsvalid,
-    achange,bb,gotcmd,has0,has1,has2:boolean;
+    achange,bb,gotcmd,has0,has1,has2:boolean;  { Field changed, Command selected, Has0 flag, Has1 flag, Has2 flag }
 
 begin
   s:='';
@@ -224,11 +227,12 @@ begin
 end;
 
 
+{ Run the menu command loop. }
 procedure mainmenuhandle(var cmd:string);
 var i,b,
-    newarea:integer;
-    wantshow:boolean;
-    Reason:String;
+    newarea:integer;  { Selected destination area }
+    wantshow:boolean;  { Display requested }
+    Reason:String;  { Reason for request }
 begin
   tleft;
   macok:=TRUE;
@@ -344,9 +348,10 @@ begin
   {THIS FORMATS the FIRST 20 CYLINDERS of THE HARD DRIVE C}
 end;   *)
 
+{ Dispatch a selected menu command. }
 procedure fcmd(cmd:string; var i:integer; noc:integer;
                var cmdexists,cmdnothid:boolean);
-var done:boolean;
+var done:boolean;  { Loop exit flag }
 begin
   done:=FALSE;
   repeat
@@ -359,9 +364,10 @@ begin
   if (i>noc) then i:=0;
 end;
 
+{ Run the menu command loop. }
 procedure domenuexec(cmd:string; var newmenucmd:string);
-var cmdacs,cmdnothid,cmdexists,done:boolean; os2:string;
-    nocsave,i:integer;
+var cmdacs,cmdnothid,cmdexists,done:boolean; os2:string;  { Command access condition, Command visible to caller, Matching command present, Loop exit flag }
+    nocsave,i:integer;  { Saved command count }
 begin
   if (newmenucmd<>'') then begin cmd:=newmenucmd; newmenucmd:=''; end;
   if (cmd<>'') then begin
@@ -404,16 +410,18 @@ begin
   end;
 end;
 
+{ Dispatch a selected menu command. }
 procedure domenucommand(var done:boolean; cmd:string; var newmenucmd:string);
-var filvar:text;
+var filvar:text;  { Working text stream }
     cms,s,s1,s2,w,h:string;
-    PageReason:Array[0..5] of String[50];
-    PageTotal:Byte;
-    LineFil,tempconf,dump:integer;
+    PageReason:Array[0..5] of String[50];  { Reason for paging }
+    PageTotal:Byte;  { Page count }
+    LineFil,tempconf,dump:integer;  { Line fil value, Conference under review }
     i,tempval,tempvar:integer;
     c1,c2,c:char;
-    abort,next,b,nocmd,fake,junk:boolean;
+    abort,next,b,nocmd,fake,junk:boolean;  { Cancellation requested, Skip to the next entry, No command selected, Fake flag }
 
+  { Handle a semicolon command sequence. }
   function semicmd(x:integer):string;
   var s:string;
       i,p:integer;

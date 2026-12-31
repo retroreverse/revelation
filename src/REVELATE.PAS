@@ -50,20 +50,21 @@ Const
 (* $I LCBBS.PAS *)
 
 Var
-  ExitSave  : Pointer;
-  ExecFirst : Boolean;
-  NewMenuCmd: String;
+  ExitSave  : Pointer;  { Previous exit handler }
+  ExecFirst : Boolean;  { Initial command state }
+  NewMenuCmd: String;  { Pending menu command }
 
+{ Handle a runtime error. }
 Procedure ErrorHandle;
 {*****************************************************************************
  * Note: if error occurs IN THIS PROCEDURE,                                  *
  * it is NOT executed again!  That way an infinite loop is *avoided*....     *
  *****************************************************************************}
 Var
-  T:Text;
-  F:File;
+  T:Text;  { Stream for LogPath }
+  F:File;  { Stream for LogPath }
   S:String[80];
-  VidSeg:Word;
+  VidSeg:Word;  { Text video segment }
   X,Y:Integer;
   C:Char;
 Begin
@@ -139,12 +140,13 @@ Begin
   end;
 end;
 
+{ Run the menu command loop. }
 Procedure MenuExec;
 Var
-  Dt    : LDateTimeRec;
-  Cmd,s : String;
+  Dt    : LDateTimeRec;  { Calendar and clock fields }
+  Cmd,s : String;  { Command text }
   I     : Integer;
-  Aa,Abort,Next,Done:Boolean;
+  Aa,Abort,Next,Done:Boolean;  { Cancellation requested, Skip to the next entry, Loop exit flag }
 Begin
   If (ExecFirst) then Begin
     ExecFirst:=FALSE;
@@ -169,12 +171,12 @@ Begin
 end;
 
 Var
-  OvrPath         : String;
-  I,RCode         : Integer;
-  ElapTime        : Real;
-  NeedToHangup    : Boolean;
-  SyStatF         : File of SystatRec;
-  savemode        : integer;
+  OvrPath         : String;  { Path to overlays }
+  I,RCode         : Integer;  { Process exit status }
+  ElapTime        : Real;  { Elapsed session time }
+  NeedToHangup    : Boolean;  { Disconnect pending }
+  SyStatF         : File of SystatRec;  { File of systat records }
+  savemode        : integer;  { Saved mode }
 Begin
   okscrollback:=false;  {Scrollback is off initially}
   beforeview:=false;    {Another Scrollback Boolean}

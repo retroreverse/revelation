@@ -1,3 +1,4 @@
+{ Transfer protocols and batch downloads. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S+,V-}
 unit file6;
 
@@ -33,9 +34,10 @@ implementation
 Uses file1,file9;
 
 {This procedure is undefined.}
+{ Update batch accounting. }
 procedure addnacc(i:integer; s:astr);
-var f:ulfrec;
-    oldboard,pl,rn:integer;
+var f:ulfrec;  { File directory entry }
+    oldboard,pl,rn:integer;  { Previous selection to restore, File record position or block count, Record number }
 begin
   if (i<>-1) then begin
     oldboard:=fileboard; fileboard:=i;
@@ -53,6 +55,7 @@ begin
 end;
 
 
+{ Remove a queued download. }
 procedure delbatch(n:integer);
 var c:integer;
 begin
@@ -64,8 +67,9 @@ begin
   end;
 end;
 
+{ Read a protocol selection key. }
 procedure mpkey(var s:astr);
-var sfqarea,smqarea:boolean;
+var sfqarea,smqarea:boolean;  { Result of fqarea, Result of mqarea }
 begin
   sfqarea:=fqarea; smqarea:=mqarea;
 	fqarea:=FALSE; mqarea:=FALSE;
@@ -76,6 +80,7 @@ begin
 end;
 
 
+{ Look for queued files left unsent. }
 procedure CheckForUnSentDLs(var tblks:longint; var tpts:integer; var lng:longint);
 
 var s:astr;
@@ -97,6 +102,7 @@ begin
   end;
 end;
 
+{ Show download statistics. }
 procedure DisplayDLStats(tnfils:integer; var tnfils1:integer; var lng:longint;
           tpts:integer; tblks:longint; tblks1:longint; tpts1:integer);
 begin
@@ -123,6 +129,7 @@ begin
         {The End Of The Bullshit That Might Not Work Properly}
 end;
 
+{ Format a protocol detail line. }
 function bproline2(cline:astr):astr;
 var s:astr;
 begin
@@ -131,6 +138,7 @@ begin
   bproline2:=s;
 end;
 
+{ Format a protocol heading. }
 function bproline1(cline:astr):astr;
 var s,s1:astr;
 begin
@@ -142,6 +150,7 @@ begin
   bproline1:=bproline2(s);
 end;
 
+{ Format a protocol listing entry. }
 procedure bproline(var cline:astr; filespec:astr);
 const lastpos:integer=-1;
 begin
@@ -154,6 +163,7 @@ begin
   end;
 end;
 
+{ Test whether the protocol is available. }
 function okprot(prot:protrec; ul,dl,batch,resume:boolean):boolean;
 var s:astr;
 begin
@@ -171,10 +181,11 @@ begin
   okprot:=TRUE;
 end;
 
+{ List available transfer protocols. }
 procedure showprots(ul,dl,batch,resume:boolean);
 var s:astr;
 		i:integer;
-    abort,next:boolean;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
   nofile:=TRUE;
   if (resume) then printf('protres')
@@ -203,10 +214,11 @@ end;
      (-10):Quit   (-11):Next    (-12):Batch       (-99):Invalid (or no access)
    else, the protocol #
 *)
+{ Look up the selected protocol. }
 function findprot(cs:astr; ul,dl,batch,resume:boolean):integer;
 var s:astr;
     i:integer;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
 begin
   findprot:=-99;
   if (cs='') then exit;
@@ -229,19 +241,21 @@ begin
   end;
 end;
 
+{ Determine whether the transfer succeeded. }
 procedure figuresucc(dok:boolean;readlog:boolean;var tnfils:integer;
           var tblks:longint;var tpts:integer;var tnfils1:integer;
           var tblks1:longint;var tpts1:integer;var toxfer:integer);
 
-var filestr,statstr:astr;
-    foundit:boolean;
-    batfile,tfil:text;
+var filestr,statstr:astr;  { Transfer log filename field, Transfer log status field }
+    foundit:boolean;  { Match located }
+    batfile,tfil:text;  { Working text stream }
     s:astr;
     n:integer;
 
+  { Determine whether the transfer succeeded. }
   function wasok:boolean;
   var i:integer;
-      foundcode:boolean;
+      foundcode:boolean;  { Matching result code found }
    begin
     foundcode:=FALSE; i:=0;
     while ((i<6) and (not foundcode)) do begin
@@ -255,6 +269,7 @@ var filestr,statstr:astr;
     if ((not foundcode) and (xbxferokcode in protocol.xbstat)) then dok:=FALSE;
 	end;
 
+  { Strip the remote serial field from a DSZ log entry. }
   Procedure KillRemoteSerNo(var FileStr:astr);  { Kills Remote's Serial Number from DSZLOG }
   var i:integer;
   begin
@@ -336,22 +351,25 @@ begin
 end;
 
 
+{ Send the queued downloads. }
 procedure batchdl;
 var batfile:text; {@4 file list file}
-    xferstart,xferend,tooktime,batchtime1:datetimerec;
-    nfn,snfn,s,s1,s2,i,logfile:astr;
-    st,tott,tooktime1:real;
-    pointsreqd,tblks,tblks1,cps,lng:longint;
-    tpts,tpts1,tnfils,tnfils1:integer;
-    sx,sy,hua,n,p,toxfer,rcode:integer;
+    xferstart,xferend,tooktime,batchtime1:datetimerec;  { Calendar and clock fields }
+    nfn,snfn,s,s1,s2,i,logfile:astr;  { Destination filename, Snfn text, Transfer log path }
+    st,tott,tooktime1:real;  { Elapsed transfer time, Transfer time subtotal }
+    pointsreqd,tblks,tblks1,cps,lng:longint;  { Credits required, Block count, Transfer subtotal, Characters per second, Data length }
+    tpts,tpts1,tnfils,tnfils1:integer;  { Total points, Transfer subtotal, File count }
+    sx,sy,hua,n,p,toxfer,rcode:integer;  { Saved cursor position, Pending transfer size, Process exit status }
     c:char;
-    swap,done1,dok,kabort,nomore,readlog:boolean;
+    swap,done1,dok,kabort,nomore,readlog:boolean;  { Loop control, cancellation and selection state }
 
+  { Prepare a temporary transfer file. }
   function tempfile(i:integer):astr;
   begin
     tempfile:='temp'+cstr(i)+'.$$$';
   end;
 
+  { Select a transfer protocol. }
   procedure sprtcl(c:char; s:astr);
 	var wnl:boolean;
   begin
@@ -526,15 +544,16 @@ begin
 	end;
 end;
 
+{ Display the download queue. }
 procedure listbatchfiles;
 var tot:record
-          pts:integer;
-          blks:longint;
-          tt:real;
+          pts:integer;  { File credits }
+          blks:longint;  { Block count }
+          tt:real;  { Transfer time }
         end;
     s:astr;
     i:integer;
-    abort,next:boolean;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
   if (numbatchfiles=0) then
     prfmsg('FBBQEMP','')
@@ -570,6 +589,7 @@ begin
   end;
 end;
 
+{ Remove selected downloads. }
 procedure removebatchfiles;
 var s:astr;
     i:integer;
@@ -589,6 +609,7 @@ begin
     until (s<>'?');
 end;
 
+{ Empty the transfer queue. }
 procedure clearbatch;
 begin
   prfmsg('FBCBQP','');

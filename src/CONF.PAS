@@ -1,3 +1,4 @@
+{ Conference setup. }
 unit conf;
 
 interface
@@ -7,9 +8,10 @@ implementation
 
 uses dos,common,msg0,msg2;
 
+{ Initialize conference data. }
 procedure initializeconfs(InitFiles:Boolean;InitMsgs:Boolean);
 
-var ulfo,test,dork:boolean;
+var ulfo,test,dork:boolean;  { File area data was open }
     i,tempval:integer;
 
 

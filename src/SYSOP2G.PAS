@@ -22,6 +22,7 @@ procedure ponewauto;
 
 implementation
 
+{ Show access restriction flags. }
 function show_arflags(ss:integer):string;
 var c:char;
     s:string[26];
@@ -35,6 +36,7 @@ begin
   show_arflags:=s;
 end;
 
+{ List account restrictions. }
 function show_restric(ss:integer):string;
 var r:uflags;
     s:string[15];
@@ -62,11 +64,13 @@ begin
   show_restric:=s;
 end;
 
+{ Toggle a user access flag. }
 procedure autoswac(var u:systatrec; r:uflags);
 begin
   if r in u.autoac then u.autoac:=u.autoac-[r] else u.autoac:=u.autoac+[r];
 end;
 
+{ Apply the access flag identified by a letter. }
 procedure autoacch(c:char; var u:systatrec);
 begin
   case c of
@@ -87,11 +91,13 @@ begin
   end;
 end;
 
+{ Toggle a user access flag. }
 procedure zswac(var u:systatrec; r:uflags);
 begin
   if (r in u.newac) then u.newac:=u.newac-[r] else u.newac:=u.newac+[r];
 end;
 
+{ Apply the access flag identified by a letter. }
 procedure zacch(c:char; var u:systatrec);
 begin
   case c of
@@ -112,8 +118,9 @@ begin
   end;
 end;
 
+{ Edit new user and validation defaults. }
 procedure ponewauto;
-var done:boolean;
+var done:boolean;  { Loop exit flag }
     c:char; z:string;
     b:byte;
     i:integer;

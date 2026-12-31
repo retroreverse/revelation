@@ -25,17 +25,19 @@ implementation
 const
   aresure='Are You Sure This Is What You Want';
 
+{ Check the selected configuration option. }
 function wantit:boolean;
 begin
   nl; wantit:=pynq(aresure);
 end;
 
+{ Configure file transfer rules. }
 procedure pofilesconfig;
 var s:string[80];
     i:integer;
     c:char;
      b:byte;
-    abort,next,done,changed:boolean;
+    abort,next,done,changed:boolean;  { Cancellation requested, Skip to the next entry, Loop exit flag, Unsaved edits }
 begin
   done:=FALSE;
   repeat

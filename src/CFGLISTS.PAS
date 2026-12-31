@@ -28,8 +28,9 @@ implementation
 uses dos,common;
 
 
+{ Draw the configuration list heading. }
 procedure cfglisttop(foundfile:boolean; var inf:text; listtype:word);
-var abort,next:boolean;
+var abort,next:boolean;  { Cancellation requested, Skip to the next entry }
     temp: string; i:integer;
 
 Begin
@@ -55,9 +56,10 @@ end;
 
 {---------------------------------------------------------------------------}
 
+{ Draw the configuration list footer. }
 procedure cfglistbot(foundfile:boolean; var inf:text; listtype:word);
 
-var abort,next:boolean;
+var abort,next:boolean;  { Cancellation requested, Skip to the next entry }
     temp:string;
 
 begin

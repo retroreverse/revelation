@@ -21,6 +21,7 @@ procedure poslsettings;
 
 implementation
 
+{ Quote and pad a setting for display. }
 function qq(s:string):string;
 var ss:string[22];
 begin
@@ -29,10 +30,11 @@ begin
   qq:=ss;
 end;
 
+{ Edit security level limits. }
 procedure poslsettings;
 var s:acstring;
     c:char;
-    abort,next,done:boolean;
+    abort,next,done:boolean;  { Cancellation requested, Skip to the next entry, Loop exit flag }
 begin
   done:=FALSE;
   repeat

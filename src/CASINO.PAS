@@ -20,13 +20,15 @@ procedure dingleberry;
 
 implementation
 
+{ Run the casino menu and games. }
 procedure dingleberry;
-var choice,dice,die1,die2,point,bet,points,trigger:integer;
-    quit,ending,afs:boolean;
-    ptsa,ptsb,money,value_of_a_point:longint;
-    darting:array[1..4] of integer;
-    input:string;
+var choice,dice,die1,die2,point,bet,points,trigger:integer;  { Game selection, dice, wagers and point balance }
+    quit,ending,afs:boolean;  { Loop exit flag, Ending flag }
+    ptsa,ptsb,money,value_of_a_point:longint;  { Ptsa value, Ptsb value, Player balance, Exchange rate for points }
+    darting:array[1..4] of integer;  { Dart scores }
+    input:string;  { Input buffer }
 
+{ Format a dollar amount. }
 procedure dollars;
 begin
   ptsa:=money div value_of_a_point;
@@ -35,8 +37,9 @@ begin
   prfmsg('CADOLLAR',varstr);
 end;
 
+{ Roll the dice. }
 procedure rolldice;
-var chance:integer;
+var chance:integer;  { Result of random }
 begin
   randomize;
   die1 := random(6) + 1;
@@ -48,8 +51,9 @@ begin
   end;
 end;
 
+{ Roll a pair of dice for craps. }
 procedure roll_craps_dice(var fff: integer; bigpt:integer);
-var chance:integer;
+var chance:integer;  { Result of random }
 begin
   randomize;
   die1 := random(6) + 1;
@@ -67,6 +71,7 @@ begin
   dice:=die1+die2;
 end;
 
+{ Display the cash balance. }
 procedure cash;
 begin
   varstr:=cstr(money); prfmsg('CACASH',varstr);
@@ -97,6 +102,7 @@ begin
   until (bet>0) or quit or hangup;
 end; *)
 
+{ Request the wager. }
 procedure getbet;
 begin
   quit:=FALSE;
@@ -117,6 +123,7 @@ begin
 end;
 
 
+{ Settle a losing craps bet. }
 procedure losecraps;
 begin
    prfmsg('CACRAPL','');
@@ -124,6 +131,7 @@ begin
    if (money < 0) then money:=0;
 end;
 
+{ Award winnings. }
 procedure win;
 begin
    prfmsg('CAWINNER','');
@@ -134,6 +142,7 @@ begin
    end;
 end;
 
+{ Show the casino introduction. }
 procedure intro;
 begin
   prfmsg('CACRAPSH','');
@@ -145,6 +154,7 @@ begin
       then printfile(systat.textpath+'crapsins');
 end;
 
+{ Exchange points for money. }
 procedure pointstomoney;
 begin
   if thisuser.filepoints < 1 then begin
@@ -166,6 +176,7 @@ begin
   prfmsg('CANLA','');
 end;
 
+{ Exchange money for points. }
 procedure moneytopoints;
 begin
   if money>0 then begin
@@ -182,6 +193,7 @@ begin
     if (not ending) then prfmsg('CANOMONY','');
 end;
 
+{ Resolve a bank robbery attempt. }
 procedure robbank;
 var  n:integer;
      ds:integer;
@@ -196,6 +208,7 @@ begin
   end;
 end;
 
+{ Play the bank robbery game. }
 procedure robthebank;
 begin
   prfmsg('CAROBH','');
@@ -211,6 +224,7 @@ begin
   end;
 end;
 
+{ Exchange cash and points. }
 procedure convert;
 var q:integer;
 begin
@@ -230,8 +244,9 @@ begin
   if (hangup) and (money > 0) then moneytopoints;
 end;
 
+{ Process a turn of roulette. }
 procedure clicker;
-var dotter:integer; clickstr:string;
+var dotter:integer; clickstr:string;  { Dotter value, Result of getmsg }
 begin
   dotter:=0;
   prfmsg('CACLICKC','');
@@ -243,8 +258,9 @@ begin
   until (dotter=20) or hangup;
 end;
 
+{ Advance the roulette game. }
 procedure click;
-var dotter:integer; clickstr:string;
+var dotter:integer; clickstr:string;  { Dotter value, Result of getmsg }
 begin
   dotter:=0;
   clickstr:=getmsg('CACLICKR','');
@@ -255,14 +271,16 @@ begin
   until (dotter=6) or hangup;
 end;
 
+{ Show game instructions. }
 procedure sendhelp;
 begin
     printfile(systat.textpath+'gamehelp');
 end;
 
+{ Play a round of craps. }
 procedure crapsgame;
-var winlose:integer;
-    fff : integer;
+var winlose:integer;  { Outcome of the round }
+    fff : integer;  { Argument to succ }
 begin
   quit := false;
   intro;
@@ -307,6 +325,7 @@ begin
   if money<1 then prfmsg('CANOCASH','');
 end;
 
+{ Resolve a roulette turn. }
 procedure russian;
 var thing:char;
 begin
@@ -340,6 +359,7 @@ begin
   end;
 end;
 
+{ Start the roulette game. }
 procedure startrussian;
 begin
   quit:=false;
@@ -352,8 +372,9 @@ begin
   if money<1 then prfmsg('CANOCASH','');
 end;
 
+{ Play the darts game. }
 Procedure darts;
-var pts,sss,shs,q:integer;
+var pts,sss,shs,q:integer;  { File credits, Loop index, Result of random }
 begin
   prfmsg('CADARTSH','');
   pts:=0; bet:=0; sss:=0;
@@ -424,11 +445,12 @@ begin
   end;
 end;
 
+{ Run the casino hacking game. }
 Procedure hacking;
-var   word  : array[1..5] of char;
-      typed : array[1..5] of char;
-      correctnum,tries,x:integer;
-      reduce,earnings:real;
+var   word  : array[1..5] of char;  { Word table }
+      typed : array[1..5] of char;  { Typed response }
+      correctnum,tries,x:integer;  { Correctnum value, Attempt count }
+      reduce,earnings:real;  { Reduce value, Winnings this round }
 begin
   prfmsg('CAHACKH','');
   randomize;
@@ -487,11 +509,12 @@ begin
   until (correctnum = 5) or (tries = 52) or (hangup);
  end;
 
+{ Show casino announcements. }
 procedure propaganda;
-var password:string[4];
-    entry:string;
-    tries:integer;
-    escape:boolean;
+var password:string[4];  { Access password }
+    entry:string;  { Field being edited }
+    tries:integer;  { Attempt count }
+    escape:boolean;  { Leave the game }
 begin
   cls; escape:=false; password:='RUSH'; tries:=1; nl;
   repeat
@@ -503,6 +526,7 @@ begin
   if not escape then prfmsg('CAPRBAD','') else prfmsg('CAPRWIN','');
 end;
 
+{ Process the casino selection. }
 procedure casinostuff;
 var q:integer;
     b:longint;

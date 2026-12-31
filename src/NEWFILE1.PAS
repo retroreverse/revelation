@@ -34,10 +34,11 @@ Implementation
 Uses NewFile2,Misc1,File0,File1,File8,File9,File11,file6,execbat,file7;
 
 Var
- AbortScan:Boolean;
- MasterFile:text;
- LineCount:Byte;
+ AbortScan:Boolean;  { Cancellation requested }
+ MasterFile:text;  { Working text stream }
+ LineCount:Byte;  { Line count }
 
+{ Print the file area heading. }
 Procedure pbn(WriteToMaster:boolean;var abort,next:boolean);
 Var
  s,s1:astr;
@@ -70,18 +71,20 @@ Begin
   bnp:=TRUE;
 End;
 
+{ Format the extended file listing. }
 procedure pfndd(WriteToMaster:boolean;fnum:integer; ts:astr; f:ulfrec; var abort,next:boolean);
 var s,s1,dd,dd2:astr;
-    v:verbrec;
-    u:userrec;
+    v:verbrec;  { Extended file description }
+    u:userrec;  { Caller account }
     li:longint;
     tmp,i:integer;
-    vfo:boolean;
+    vfo:boolean;  { Extended description file was open }
     tempstr2,tempstr1,tempstr:string;
-    fname:string[8];
-    fnumber,ext:string[4];
-    number,outof:string[2];
+    fname:string[8];  { File name }
+    fnumber,ext:string[4];  { File record number, File extension }
+    number,outof:string[2];  { Numeric parameter, Outof text }
 
+  { Replace a matching substring. }
   function substone(iscaps:boolean; src,old,new:astr):astr;
   var p:integer;
   begin
@@ -204,23 +207,27 @@ begin
 
 End;     {End pfndd}
 
+{ Display a file listing entry. }
 procedure pfn(WriteToMaster:boolean;fnum:integer; f:ulfrec; var abort,next:boolean);
 begin
   pfndd(WriteToMaster,fnum,'',f,abort,next);
 end;
 
+{ Set file listing preferences. }
 Procedure ConfigureFileListings(Toggles:String);
 var
- cnt:integer;
+ cnt:integer;  { Number of entries }
  temp:byte;
 
+ { Edit file display options. }
  procedure dofilecfg;
   var
-   tostr:string;
-   temp,maxtotal,actual:integer;
+   tostr:string;  { Tostr text }
+   temp,maxtotal,actual:integer;  { Maximum entry count, Actual entry count }
    c:char;
-   doit:boolean;
+   doit:boolean;  { Operation requested }
 
+  { Refresh the configuration panel. }
   Procedure RedrawCfg(doline:boolean);
   var
    s,s1:string;
@@ -246,6 +253,7 @@ var
     end;
 	end;
 
+	{ Count matching files. }
 	procedure scantotal(showit:boolean);
   begin
    maxtotal:=74;
@@ -268,10 +276,11 @@ var
 	 end;
 	end;
 
+  { Toggle the selected option. }
   procedure toggleopt(which:byte);
   var
-   stringres:string;
-   ok:boolean;
+   stringres:string;  { Argument to sprompt }
+   ok:boolean;  { Operation succeeded }
   begin
    ok:=FALSE;
    if thisuser.flistcfg[which]=0 then begin
@@ -300,6 +309,7 @@ var
    end;
   end;
 
+ { Draw the file listing. }
  procedure drawit;
  var
   i:integer;
@@ -471,6 +481,7 @@ begin
 End;
 
 {Makes sure the user has configured their list type already}
+{ Validate the prior listing settings. }
 Procedure VerifyPreviousConfig;
 Begin
 	if thisuser.didconfig=0 then begin
@@ -482,21 +493,23 @@ Begin
 End;
 
 {Configurable file listing prompt}
+{ Scan file area records. }
 Procedure FileScan(ShellOnly:Boolean);
-var f:ulfrec;
+var f:ulfrec;  { File directory entry }
 		v:verbrec;      (* Used for command 'Z' *)
-		filenum:array[1..20] of integer;
-		InputFileNum:string[5];
+		filenum:array[1..20] of integer;  { File record number }
+		InputFileNum:string[5];  { Entered file number }
 		s:astr;
-		ti,t,i,a1,a2,numadd,pl,topp,otopp:integer;
-		perpage:byte;
+		ti,t,i,a1,a2,numadd,pl,topp,otopp:integer;  { Files added, File record position or block count, Current and previous page positions }
+		perpage:byte;  { Entries per page }
 		c:char;
-		moved,UFo, subit,abort,next,done,done1,showlist,tempok,fini,ulffopenb4:boolean;
-		ff:file;
-		tempf:text;
-		u:userrec;
-		scanprompt,zipfile,txtinzip,zip:string;
+		moved,UFo, subit,abort,next,done,done1,showlist,tempok,fini,ulffopenb4:boolean;  { Loop control, cancellation and selection state }
+		ff:file;  { Working binary file }
+		tempf:text;  { Working text stream }
+		u:userrec;  { Caller account }
+		scanprompt,zipfile,txtinzip,zip:string;  { Scan selection prompt, Archive filename, Text member inside archive, Postal code }
 
+	{ Display a page of files. }
 	procedure listpage;
 	begin
 		abort:=FALSE; next:=FALSE;
@@ -745,11 +758,12 @@ Begin
 	If (Not ShellOnly) and (filerec(ulff).mode<>fmclosed) then close(ulff);
 End;
 
+{ List newly added files. }
 Procedure DoNewScan(b:integer; var abort,next:boolean);
 Var
- f:ulfrec;
- oldboard,pl,rn:integer;
- FilesFound:Boolean;
+ f:ulfrec;  { File directory entry }
+ oldboard,pl,rn:integer;  { Previous selection to restore, File record position or block count, Record number }
+ FilesFound:Boolean;  { Matching file count }
 Begin
   oldboard:=fileboard;
   If (fileboard<>b) then changefileboard(b);
@@ -787,9 +801,10 @@ Begin
 End;
 
 {This Procedure is undefined}
+{ Scan all areas for new files. }
 Procedure DoGlobalNewScan;
 Var
-	abort,next:boolean;
+	abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 	b:integer;
 Begin
 	sysoplog('Global NewScan of file bases');
@@ -807,9 +822,10 @@ Begin
 	End;
 End;
 
+{ Scan for files added since the last check. }
 Procedure NewFileScan(Options:astr);
 Var
- Abort,Next:Boolean;
+ Abort,Next:Boolean;  { Cancellation requested, Skip to the next entry }
 Begin
 	VerifyPreviousConfig;
 	Options:=AllCaps(Options);
@@ -822,12 +838,13 @@ Begin
 		End;
 End;
 
+{ Search the selected file area. }
 Procedure searchb(b:integer; fn:astr; filestats:boolean; var abort,next:boolean);
 Var
-  f:ulfrec;
-  li,totfils,totsize:longint;
-  oldboard,pl,rn:integer;
-  FilesFound:Boolean;
+  f:ulfrec;  { File directory entry }
+  li,totfils,totsize:longint;  { Result of f.blocks, File count, Combined file size }
+  oldboard,pl,rn:integer;  { Previous selection to restore, File record position or block count, Record number }
+  FilesFound:Boolean;  { Matching file count }
 Begin
   oldboard:=fileboard;
   if (fileboard<>b) then changefileboard(b);
@@ -860,11 +877,12 @@ Begin
   fileboard:=oldboard;
 end;
 
+{ Search filenames. }
 Procedure FileSearch_Name;
 Var
-  fn:astr;
-  bn:integer;
-  abort,next:boolean;
+  fn:astr;  { File name }
+  bn:integer;  { Board number }
+  abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 Begin
   prfmsg('FBSRCFMP','');
   gfn(fn);
@@ -879,13 +897,14 @@ Begin
   end;
 End;
 
+{ Search the selected file area. }
 Procedure searchbd(b:integer; ts:astr; var abort,next:boolean);
 Var
-  oldboard,pl,rn,i:integer;
-  f:ulfrec;
-  ok:boolean;
-  v:verbrec;
-  FilesFound:Boolean;
+  oldboard,pl,rn,i:integer;  { Previous selection to restore, File record position or block count, Record number }
+  f:ulfrec;  { File directory entry }
+  ok:boolean;  { Operation succeeded }
+  v:verbrec;  { Extended file description }
+  FilesFound:Boolean;  { Matching file count }
 
 Begin
   oldboard:=fileboard;
@@ -929,11 +948,12 @@ Begin
   fileboard:=oldboard;
 End;
 
+{ Search filenames and descriptions. }
 Procedure FileSearch_Both;
 Var
   s:astr;
-  bn:integer;
-  abort,next:boolean;
+  bn:integer;  { Board number }
+  abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 Begin
   prfmsg('FBSRCTSP','');
   mpl(20); input(s,20);
@@ -956,12 +976,13 @@ Begin
   end;
 End;
 
+{ Write master listing entries. }
 Procedure MasterListWrite(b:integer; fn:astr; filestats:boolean; var abort,next:boolean);
 Var
-  f:ulfrec;
-  li,totfils,totsize:longint;
-  oldboard,pl,rn:integer;
-  FilesFound:Boolean;
+  f:ulfrec;  { File directory entry }
+  li,totfils,totsize:longint;  { Result of f.blocks, File count, Combined file size }
+  oldboard,pl,rn:integer;  { Previous selection to restore, File record position or block count, Record number }
+  FilesFound:Boolean;  { Matching file count }
 Begin
   oldboard:=fileboard;
   if (fileboard<>b) then changefileboard(b);
@@ -1000,12 +1021,13 @@ Begin
   fileboard:=oldboard;
 end;
 
+{ Build the master file listing. }
 Procedure Master_FileList(DestFile:string);
 Var
-  fn:astr;
-  bn,conftemp:integer;
-  abort,next:boolean;
-  conferencetrack:integer;
+  fn:astr;  { File name }
+  bn,conftemp:integer;  { Board number, Result of fileconf }
+  abort,next:boolean;  { Cancellation requested, Skip to the next entry }
+  conferencetrack:integer;  { Conference scan position }
 Begin
   conftemp:=fileconf;
   fileconf:=0;
@@ -1036,14 +1058,15 @@ Begin
 end;
 
 (* BY THE MASTER *)
+{ Receive a file list. }
 procedure receivelist;
 var
-  dok,kabort,abort,done,addbatch:boolean;
-  inttext:text;
+  dok,kabort,abort,done,addbatch:boolean;  { Operation succeeded, Cancellation requested, Loop exit flag, Queue for batch transfer }
+  inttext:text;  { Input text stream }
   i,j:byte;
-  filename:string[12];
-  brdrec:ulrec;
-  filrec,p:ulfrec;
+  filename:string[12];  { File name }
+  brdrec:ulrec;  { File area settings }
+  filrec,p:ulfrec;  { File directory entry }
 begin
   prfmsg('FBRVFREQ','');
   i:=fileboard;
@@ -1085,13 +1108,14 @@ begin
   loaduboard(fileboard);
 end;
 
+{ List ZIP archive members. }
 Procedure ZIPView(num:integer;InComingFileName:astr);
-Var TempOK,Fini:Boolean;
-    zip,txtinzip:string;
-    FileName:String[12];
-    TempF:text;
-    rn,pl:integer;
-    f:ulfrec;
+Var TempOK,Fini:Boolean;  { Argument to execbatch, Scan complete }
+    zip,txtinzip:string;  { Postal code, Text member inside archive }
+    FileName:String[12];  { File name }
+    TempF:text;  { Stream for WOrkPath }
+    rn,pl:integer;  { Record number, File record position or block count }
+    f:ulfrec;  { File directory entry }
 
 Begin
   fini:=TRUE; TEMPOK:=FALSE; txtinzip:='';
@@ -1154,11 +1178,12 @@ Begin
 	end;
 end;
 
+{ Add a listing selection to the batch. }
 Procedure PlusBatch(Num:Integer);
-Var f:ulfrec;
+Var f:ulfrec;  { File directory entry }
 		s:astr;
-		a1,a2,numadd,pl:integer;
-		done,abort:boolean;
+		a1,a2,numadd,pl:integer;  { Files added, File record position or block count }
+		done,abort:boolean;  { Loop exit flag, Cancellation requested }
 
 Begin
 	if memuboard.basetype=1 then begin

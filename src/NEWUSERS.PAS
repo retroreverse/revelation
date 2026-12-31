@@ -27,14 +27,16 @@ uses msg1,misc2,misc1,misc3,misc4,
      menus,uconfig,emulate,file1;
 
 var
-  newusername:astr;
+  newusername:astr;  { Name for the new account }
 
 
+{ Collect initial registration details. }
 procedure p1;
 var c:char;
     i,ii:integer;
     s,s1,s2:astr;
 
+  { Display registration information. }
   procedure showstuff;
   begin
    printf('system');
@@ -54,6 +56,7 @@ var c:char;
     end; (* END FORCE TEN *)
   end;
 
+  { Process registration questions. }
   procedure doitall;
   type neworderrec=array[1..10] of integer;
   const neworder:neworderrec=(7,9,10,8,12,2,5,13,24,-1);
@@ -79,9 +82,10 @@ begin
  doitall;
 end;
 
+{ Complete the registration sequence. }
 procedure p2;
-var pw:string;
-    tries,i:integer;
+var pw:string;  { Access password }
+    tries,i:integer;  { Attempt count }
 begin
   if (not hangup) then begin
     prfmsg('NUSAVING','');
@@ -121,9 +125,10 @@ begin
   end;
 end;
 
+{ Set up a new caller account. }
 procedure newuser;
 var
-  descript,fname:astr;
+  descript,fname:astr;  { Argument to newuserupload, File name }
 begin
   sl1(#3#8+' ***'+#3#3+' NewUser on at: '+#3#5+connectspd+#3#3+' baud'+#3#8+' ***');
   if (systat.numusers>=9999) then begin
@@ -150,10 +155,11 @@ begin
   useron:=TRUE;
 end;
 
+{ Set up a new caller account. }
 procedure newuserinit(nam:astr);
-var s,pw:astr;
-    tries,i,j:integer;
-    user:userrec;
+var s,pw:astr;  { Access password }
+    tries,i,j:integer;  { Attempt count }
+    user:userrec;  { Caller account }
 begin
 {  nl;}
   if (systat.newuserpw<>'') then begin

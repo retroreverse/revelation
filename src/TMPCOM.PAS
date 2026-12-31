@@ -46,9 +46,9 @@ CONST
   com_installed: Boolean = FALSE;
 
 var
-  fosport:word;
-  regs:registers;
-  usefossil:boolean;
+  fosport:word;  { FOSSIL port number }
+  regs:registers;  { Interrupt register values }
+  usefossil:boolean;  { Use FOSSIL serial services }
 
 procedure com_flush_rx;
 procedure com_flush_tx;
@@ -202,34 +202,34 @@ var
 to whatever state it was in before this driver was loaded.}
 
 var
-  old_ier:byte;
-  old_mcr:byte;
+  old_ier:byte;  { Saved interrupt enable register }
+  old_mcr:byte;  { Saved modem control register }
 
 
 {Original contents of interrupt vector.  Used to restore the vector when
 the interrupt driver is deinstalled.}
 
 var
-  old_vector:pointer;
+  old_vector:pointer;  { Previous interrupt handler }
 
 
 {Original contents of interrupt controller mask.  Used to restore the
 bit pertaining to the comm controller we're using.}
 
 var
-  old_i8259_mask:byte;
+  old_i8259_mask:byte;  { Saved interrupt controller mask }
 
 
 {Bit mask for i8259 interrupt controller}
 
 var
-  i8259bit:byte;
+  i8259bit:byte;  { Interrupt mask bit }
 
 
 {Interrupt vector number}
 
 var
-  intnum:byte;
+  intnum:byte;  { Interrupt vector number }
 
 
 { Receive queue.  Received characters are held here
@@ -238,7 +238,7 @@ var
 const
   rx_queue_size=256;  {5120 - 7680}   {Change to suit}
 var
-  rx_queue:array[1..rx_queue_size] of byte;
+  rx_queue:array[1..rx_queue_size] of byte;  { Incoming characters }
   rx_in:word;           {Index of where to store next character}
   rx_out:word;          {Index of where to retrieve next character}
   rx_chars:word;        {Number of chars in queue}
@@ -250,7 +250,7 @@ var
 const
   tx_queue_size=16;    {Change to suit}
 var
-  tx_queue:array[1..tx_queue_size] of byte;
+  tx_queue:array[1..tx_queue_size] of byte;  { Pending output }
   tx_in:integer;        {Index of where to store next character}
   tx_out:integer;       {Index of where to retrieve next character}
   tx_chars:integer;     {Number of chars in queue}
@@ -259,7 +259,7 @@ var
 {This variable is used to save the next link in the "exit procedure" chain.}
 
 var
-  exit_save:pointer;
+  exit_save:pointer;  { Pointer to exit save }
 
 
 {$L TMPCOM.OBJ}
@@ -281,6 +281,7 @@ procedure ansiwrt(mych:char);  { Fossil ANSI Output to SCRN}  external;
 
 {Macro to disable interrupts.}
 
+{ Mask hardware interrupts. }
 Procedure disable_interrupts;
 Begin
   Inline($FA);  {CLI}
@@ -289,6 +290,7 @@ End;
 
 {Macro to enable interrupts.}
 
+{ Restore interrupt processing. }
 Procedure enable_interrupts;
 Begin
   Inline($FB);  {STI}
@@ -300,9 +302,10 @@ a character has been received or when the UART is ready to transmit another
 character.}
 
 {$S-}
+{ Service a serial port interrupt. }
 procedure com_interrupt_driver; interrupt;
-var ch:char;
-    dummy,iir:byte;
+var ch:char;  { Input character }
+    dummy,iir:byte;  { Interrupt identification register }
 begin
   if (usefossil) then exit;
     { while bit 0 of the interrupt identification register is 0,
@@ -364,8 +367,9 @@ end;
 
 
   { flush (empty) the receive buffer. }
+{ Discard queued serial input. }
 procedure com_flush_rx;
-var ch:char;
+var ch:char;  { Input character }
 begin
   if (usefossil) then begin
     comflushrx;
@@ -377,6 +381,7 @@ begin
 end;
 
   { flush (empty) transmit buffer. }
+{ Flush the serial transmit queue. }
 procedure com_flush_tx;
 begin
   if (usefossil) then begin
@@ -389,12 +394,14 @@ begin
 end;
 
   { purge (empty) transmit buffer. }
+{ Discard pending serial output. }
 procedure com_purge_tx;
 begin
   if (not usefossil) then com_flush_tx else compurgetx;
 end;
 
   { this function returns TRUE if a carrier is present. }
+{ Test the modem carrier signal. }
 function com_carrier:boolean;
 begin
   if (usefossil) then begin
@@ -406,6 +413,7 @@ end;
 
   { get a character from the receive buffer.
     If the buffer is empty, return NULL (#0). }
+{ Read a character from the receive queue. }
 function com_rx:char;
 begin
   if (usefossil) then begin
@@ -425,6 +433,7 @@ begin
 end;
 
   { this function returns TRUE if com_tx can accept a character. }
+{ Check whether the port can transmit. }
 function com_tx_ready: Boolean;
 begin
   if (usefossil) then begin
@@ -435,6 +444,7 @@ begin
 end;
 
   { this function returns TRUE if the transmit buffer is empty. }
+{ Test whether the transmit queue is empty. }
 function com_tx_empty:boolean;
 begin
   if (usefossil) then begin
@@ -445,6 +455,7 @@ begin
 end;
 
   { this function returns TRUE if the receive buffer is empty. }
+{ Test whether the receive queue is empty. }
 function com_rx_empty:boolean;
 begin
   if (usefossil) then begin
@@ -461,8 +472,9 @@ end;
     then puts the character into it.  The interrupt driver will
     send the character once the character is at the head of the
     transmit queue and a transmit interrupt occurs. }
+{ Send a character to the serial port. }
 procedure com_tx(ch:char);
-var result:word;
+var result:word;  { Operation result }
 begin
   if (usefossil) then begin
     comtx(ch);
@@ -480,14 +492,16 @@ begin
 end;
 
   { send a whole string }
+{ Send a string over the serial port. }
 procedure com_tx_string(st:string);
 var i:byte;
-    result:word;
+    result:word;  { Operation result }
 begin
   for i:=1 to length(st) do com_tx(st[i]);
 end;
 
   { lower (deactivate) the DTR line.  Causes most modems to hang up. }
+{ Drop the modem DTR signal. }
 procedure com_lower_dtr;
 begin
   if (usefossil) then begin
@@ -502,6 +516,7 @@ begin
 end;
 
   { raise (activate) the DTR line. }
+{ Assert the modem DTR signal. }
 procedure com_raise_dtr;
 begin
   if (usefossil) then begin
@@ -520,8 +535,9 @@ end;
     always work, since the baud rate divisor will be six or less, where a
     difference of one can represent a difference in baud rate of
     3840 bits per second or more. }
+{ Set the serial line speed. }
 procedure com_set_speed (speed: Word);
-var divisor:word;
+var divisor:word;  { Baud rate divisor }
 begin
   if (usefossil) then begin
     regs.dx:=fosport;
@@ -557,8 +573,9 @@ end;
      com_odd     7 data bits, odd parity
      com_zero    7 data bits, parity always zero
      com_one     7 data bits, parity always one }
+{ Set serial parity. }
 procedure com_set_parity(parity:com_parity; stop_bits:byte);
-var lcr:byte;
+var lcr:byte;  { Line control register }
 begin
   if (usefossil) then exit;
   case parity of
@@ -582,8 +599,9 @@ end;
       2 - UART for that port is not present
       3 - Already installed, new installation ignored }
 
+{ Install the serial port handler. }
 procedure com_install(portnum:word; var error:word; dofossil:boolean);
-var ier:byte;
+var ier:byte;  { Interrupt enable register }
 begin
   if ((dofossil) and (not usefossil)) then begin
     fosport:=portnum-1;
@@ -669,6 +687,7 @@ end;
     will still be attached to its vector -- the next communications
     interrupt that came along would jump to the interrupt driver which
     is no longer protected and may have been written over. }
+{ Shut down the serial port handler. }
 procedure com_deinstall;
 begin
   if (usefossil) then begin
@@ -694,6 +713,7 @@ end;
 
   { This procedure is called when the program exits for any reason.  It
     deinstalls the interrupt driver.}
+      { Restore the serial handler on exit. }
 {$F+} procedure exit_procedure; {$F-}
 begin
   com_deinstall;

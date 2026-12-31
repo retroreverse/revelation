@@ -26,14 +26,16 @@ implementation
 const
   aresure='Are You Sure This Is What You Want';
 
+{ Check the selected configuration option. }
 function wantit:boolean;
 begin
   nl; wantit:=pynq(aresure);
 end;
 
+{ Run the settings editor. }
 procedure changestuff;
 var c:char;
-    done,abort,next,savepause:boolean;
+    done,abort,next,savepause:boolean;  { Loop exit flag, Cancellation requested, Skip to the next entry, Saved pause }
 begin
   repeat
     done:=FALSE;

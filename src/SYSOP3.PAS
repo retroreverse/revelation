@@ -28,6 +28,7 @@ uses
 
 
 
+{ List restricted account functions. }
 procedure restric_list;
 begin
   begin
@@ -49,6 +50,7 @@ begin
 end;
 
 
+{ Display special account flags. }
 function spflags(u:userrec):astr;
 var r:uflags;
     s:astr;
@@ -66,6 +68,7 @@ begin
   spflags:=s;
 end;
 
+{ Apply the selected validation settings to the account. }
 procedure autoval(var u:userrec; un:integer);
 begin
   autovalidate(u,un);

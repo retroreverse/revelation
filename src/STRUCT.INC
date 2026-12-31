@@ -409,8 +409,8 @@ TYPE
     dsrchecking,
     usexonxoff,
     hardwired      : boolean;     { Certain Options For The Modem           }
-    RemoteRedir    : string[10];
-    MReservedSpace : array[1..50] of byte;
+    RemoteRedir    : string[10];  { Redirect remote output }
+    MReservedSpace : array[1..50] of byte;  { Reserved storage }
 
   end;
 
@@ -486,7 +486,7 @@ TYPE
     Default_Onek,
     Default_ClrMsg,
     Default_Expert,
-    Default_Pause : boolean;
+    Default_Pause : boolean;  { Default paging behavior }
 
     maxprivpost,                      { Max e-mail can send per call        }
     maxpubpost,                       { Max posts per call                  }
@@ -598,7 +598,7 @@ TYPE
   vdatar      = Record            { [VOTING.DAT] - Voting Records           }
     question : string[79];        { Voting Question                         }
     numa     : integer;           { Number Of Users Who Have Answered       }
-    answ     : array[0..numvoteas] of
+    answ     : array[0..numvoteas] of  { Answer text }
     record
       ans    : string[40];        { Answer Description                      }
       numres : integer;           { Number Of Users Who Picked This Answer  }
@@ -637,10 +637,10 @@ TYPE
     zone,                         { Alternate Address                       }
     net,                          { (Zone:Net/Node.Point)                   }
     node,
-    point       : integer;
+    point       : integer;  { FidoNet point number }
     confnum     : byte;           { Conference Number                       }
     msgstatus   : byte;           { 0=private 1=public                      }
-    addaccnote  : boolean;
+    addaccnote  : boolean;  { Attach an account note }
     maxfselines : integer;        { Maximum Lines To Dynamically Allocate   }
   end;
 
@@ -689,8 +689,8 @@ TYPE
     CrackGroup  : String[8];      { Cracking Group                          }
 
     reservedpassword : string[10]; { Reserved Strings and Bytes             }
-    reservedstring   : string[10];
-    reserved         : array[1..4] of byte;
+    reservedstring   : string[10];  { Reserved storage }
+    reserved         : array[1..4] of byte;  { Reserved space }
   end;
 
 

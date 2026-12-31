@@ -28,6 +28,7 @@ procedure dodoorfunc(kind:char; cline:astr);
 
 implementation
 
+{ Format a time interval. }
 function timestr:astr;
 var i:astr;
 begin
@@ -38,10 +39,11 @@ begin
   timestr:=i;
 end;
 
+{ Prepare the caller's session and run a door. }
 function process_door(s:astr):astr;
-var i,tb:integer;
-    sda,namm:astr;
-    sdoor:string[255];
+var i,tb:integer;  { Result of random }
+    sda,namm:astr;  { Result of caps }
+    sdoor:string[255];  { Door command }
 begin
   namm:=caps(thisuser.realname);
   sdoor:='';
@@ -83,9 +85,10 @@ begin
   process_door:=sdoor;
 end;
 
+{ Write the DORINFO1.DEF drop file. }
 procedure write_dorinfo1_def(rname:boolean);  (* RBBS-PC's DORINFOx.DEF *)
-var fp:text;
-    first,last:astr;
+var fp:text;  { Output text stream }
+    first,last:astr;  { Range boundary }
     s:astr;
 begin
 (*  assign(fp,'DORINFOx.DEF'); *)
@@ -143,8 +146,9 @@ begin
   close(fp);
 end;
 
+{ Write the DOOR.SYS drop file. }
 procedure write_door_sys(rname:boolean);    (* GAP's DOOR.SYS *)
-var fp:text;
+var fp:text;  { Output text stream }
     i:integer;
     s:astr;
 begin
@@ -187,11 +191,13 @@ begin
   close(fp);
 end;
 
+{ Write the CHAIN.TXT drop file. }
 procedure write_chain_txt;
-var fp:text;
-    ton,tused:real;
+var fp:text;  { Working text stream }
+    ton,tused:real;  { Elapsed session time }
     s:string[20];
 
+  { Encode a Boolean for the drop file. }
   function bo(b:boolean):astr;
   begin
     if b then bo:='1' else bo:='0';
@@ -245,10 +251,12 @@ begin
   close(fp);
 end;
 
+{ Write the CALLINFO.BBS drop file. }
 procedure write_callinfo_bbs(rname:boolean);
-var fp:text;
+var fp:text;  { Working text stream }
 		s:astr;
 
+  { Encode a Boolean for the drop file. }
   function bo(b:boolean):astr;
   begin
     if b then bo:='1' else bo:='0';
@@ -305,8 +313,9 @@ begin
   close(fp);
 end;
 
+{ Write the SFDOORS.DAT drop file. }
 procedure write_sfdoors_dat(rname:boolean);   { Spitfire SFDOORS.DAT }
-var fp:text;
+var fp:text;  { Output text stream }
     s:astr;
 begin
   assign(fp,'SFDOORS.DAT');
@@ -340,12 +349,13 @@ begin
   close(fp);
 end;
 
+{ Prepare the caller's session and run a door. }
 procedure dodoorfunc(kind:char; cline:astr);
-var doorstart,doorend,doortime:datetimerec;
-    s,cline2:astr;
-    retcode,savsl,savdsl:integer;
-    realname:boolean;
-    UFo:Boolean;
+var doorstart,doorend,doortime:datetimerec;  { Calendar and clock fields }
+    s,cline2:astr;  { Result of cline }
+    retcode,savsl,savdsl:integer;  { Command exit status, Saved thisuser.sl, Saved thisuser.dsl }
+    realname:boolean;  { Caller name on record }
+    UFo:Boolean;  { User file was open }
 
 begin
   realname:=FALSE;

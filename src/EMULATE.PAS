@@ -19,10 +19,11 @@ Procedure WriteOSE(Command:integer);
 
 implementation
 
+{ Write emulated terminal output. }
 Procedure WriteOSE(Command:integer); (* WE MIGHT WANT TO CONVERT THIS TO CASE *)
 Var                                  (* INSTEAD OF IF THEN ELSE ELSE ELSE...  *)
   e:byte;
-  TempPassword:string[20];
+  TempPassword:string[20];  { Saved systat.system1pw }
 
 Begin
   e:=menur.emulation;

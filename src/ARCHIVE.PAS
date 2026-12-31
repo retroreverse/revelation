@@ -42,8 +42,9 @@ uses file0, file1, file2, file7, file9, file11,
 
 const
 	maxdoschrline=127;
-var rezipcmd:string;
+var rezipcmd:string;  { Repack command }
 
+{ Handle archive operations. }
 procedure arcstuff(var ok,convt:boolean;    { if ok - if converted }
 									 var blks:integer;        { # blocks     }
 									 var convtime:real;       { convert time }
@@ -51,12 +52,12 @@ procedure arcstuff(var ok,convt:boolean;    { if ok - if converted }
                    fpath:astr;              { filepath     }
                    var fn:astr;             { filename     }
                    var descr:astr);         { description  }
-var fi:file of byte;
-		convtook,convstart,convend:datetimerec;
-    oldnam,newnam,s,sig:astr;
-    sttime:real;
+var fi:file of byte;  { File of byte records }
+		convtook,convstart,convend:datetimerec;  { Calendar and clock fields }
+    oldnam,newnam,s,sig:astr;  { Saved sqoutsp, Destination file name, Identification signature }
+    sttime:real;  { Start time }
 		x,y,c:word;
-    oldarc,newarc:integer;
+    oldarc,newarc:integer;  { Saved arc, Result of memuboard.arctype }
 begin
   {*  oldarc: current archive format, 0 if none
    *  newarc: desired archive format, 0 if none
@@ -164,15 +165,16 @@ begin
 end;
 
 
+{ Remove files from the working directory. }
 procedure purgedir(s:astr);                {* erase all non-dir files in dir *}
-var oldfn,fn,odir,odir2:astr;
-    dirinfo:searchrec;
-    fp:file;
+var oldfn,fn,odir,odir2:astr;  { Saved fn, File name, Original working directory, Argument to chdir }
+    dirinfo:searchrec;  { DOS directory search result }
+    fp:file;  { Stream for fexpand }
     att:word;
 		ubn,i:byte;
-    nospace,ok,ahangup,fok,wenttosysop,convt:boolean;
-    gotpts,blks,rn,pl:integer; convtime,tconvtime:real;
-		f:ulfrec; v:verbrec;
+    nospace,ok,ahangup,fok,wenttosysop,convt:boolean;  { Insufficient space, Operation succeeded, Ahangup flag, Directed to the sysop, Conversion requested }
+    gotpts,blks,rn,pl:integer; convtime,tconvtime:real;  { Points awarded, Block count, Record number, File record position or block count, Time spent converting archives, Total time spent converting }
+		f:ulfrec; v:verbrec;  { File directory entry, Extended file description }
 
 begin
 	if (pos(WorkPath+'2',s)=0) then begin
@@ -251,6 +253,7 @@ begin
 	end;
 end;
 
+{ Expand filename substitutions in a command template. }
 function arcmci(src,fn,ifn:astr):astr;
 var i:byte;
 begin
@@ -264,6 +267,7 @@ begin
 	arcmci:=src;
 end;
 
+{ Extract matching members with the configured unpack command. }
 procedure arcdecomp(var ok:boolean; atype:integer; fn,fspec:astr);
 begin
 	purgedir(WorkPath+'1\');
@@ -284,6 +288,7 @@ begin
 		sysoplog('Archive "'+fn+'": Errors during de-compression');
 end;
 
+{ Pack the selected files with the configured archiver. }
 procedure arccomp(var ok:boolean; atype:integer; fn,fspec:astr);
 {* ok: result
  * atype: archive method
@@ -307,9 +312,10 @@ begin
 	purgedir(WorkPath+'1\');
 end;
 
+{ Apply a configured comment to the archive. }
 procedure arccomment(var ok:boolean; atype,cnum:integer; fn:astr);
-var cfile,ff:text;
-		temp_read:string;
+var cfile,ff:text;  { Archive data stream, Working text stream }
+		temp_read:string;  { Temp read text }
 		b:boolean;
 begin
 	if atype=0 then begin   {95á10}
@@ -336,6 +342,7 @@ begin
 	end;
 end;
 
+{ Run the archiver test command and report success. }
 procedure arcintegritytest(var ok:boolean; atype:integer; fn:astr);
 begin
 	if atype=0 then begin   {95á10}
@@ -352,10 +359,11 @@ begin
 	end;
 end;
 
+{ Repack the source archive in the target format. }
 procedure conva(var ok:boolean; otype,ntype:integer; tdir,ofn,nfn:astr);
-var f:file;
-    nofn,ps,ns,es:astr;
-    eq:boolean;
+var f:file;  { Stream for ofn }
+    nofn,ps,ns,es:astr;  { Argument to rename, Path component }
+    eq:boolean;  { Comparison matched }
 begin
   prfmsg('ARCVTSON','');
   eq:=(otype=ntype);
@@ -377,8 +385,9 @@ begin
   end;
 end;
 
+{ Identify the archive format. }
 function arctype(s:astr):integer;
-var atype:integer;
+var atype:integer;  { Archive format }
 begin
   s:=align(stripname(s)); s:=copy(s,length(s)-2,3);
 	atype:=1;
@@ -391,6 +400,7 @@ begin
   arctype:=atype;
 end;
 
+{ List configured archive formats. }
 procedure listarctypes;
 var i,j:integer;
 begin
@@ -408,6 +418,7 @@ begin
   prfmsg('ARLISBOT','');
 end;
 
+{ Report an invalid archive selection. }
 procedure invarc;
 begin
   prfmsg('ARUARCF','');
@@ -416,28 +427,31 @@ begin
 end;
 
 
+{ Dispatch the requested archive operation. }
 procedure doarccommand(cc:char);
 const maxfiles=100;
-var fl:array[1..maxfiles] of astr;
-		fn,s,s1,s2,os1:astr;
-    atype,numfl,rn,pl,savflistopt:integer;
+var fl:array[1..maxfiles] of astr;  { Archive file list }
+		fn,s,s1,s2,os1:astr;  { File name }
+    atype,numfl,rn,pl,savflistopt:integer;  { Archive format, Number of files, Record number, File record position or block count, Saved flistopt }
     i,j,x:integer;
 		c:char;
-    abort,next,done,ok,ok1:boolean;
+    abort,next,done,ok,ok1:boolean;  { Cancellation requested, Skip to the next entry, Loop exit flag, Operation succeeded }
     fnx:boolean;    {* whether fn points to file out of .DIR list *}
     fil1,fil2:boolean;    {* whether listed/unlisted files in list *}
-    wenttosysop,delbad,savpause:boolean;
-		f,f1:ulfrec;
-    rfpts:real;
-    fi:file of byte;
-    v:verbrec;
-    dstr,nstr,estr:astr;
+    wenttosysop,delbad,savpause:boolean;  { Directed to the sysop, Remove failed archives, Saved pause }
+		f,f1:ulfrec;  { File directory entry }
+    rfpts:real;  { File credit before rounding }
+    fi:file of byte;  { File of byte records }
+    v:verbrec;  { Extended file description }
+    dstr,nstr,estr:astr;  { Drive, name and extension components }
     bb:byte;
-    c_files,c_oldsiz,c_newsiz,oldsiz,newsiz:longint;
+    c_files,c_oldsiz,c_newsiz,oldsiz,newsiz:longint;  { Archive count, Original archive bytes, Repacked archive bytes, Saved siz, Size after conversion }
 
+  { Strip the directory from a path. }
   function stripname(i:astr):astr;
   var i1:astr; n:integer;
 
+		{ Locate the next drive or directory separator. }
 		function nextn:integer;
     var n:integer;
     begin
@@ -453,11 +467,12 @@ var fl:array[1..maxfiles] of astr;
     stripname:=i1;
   end;
 
+  { Add a file to the working list. }
   procedure addfl(fn:astr; b:boolean);
-  var pl,rn,oldnumfl:integer;
-      f:ulfrec;
-      s,dstr,nstr,estr:astr;
-			dirinfo:searchrec;
+  var pl,rn,oldnumfl:integer;  { File record position or block count, Record number, Saved numfl }
+      f:ulfrec;  { File directory entry }
+      s,dstr,nstr,estr:astr;  { Drive, name and extension components }
+			dirinfo:searchrec;  { DOS directory search result }
   begin
     if (not b) then begin
       oldnumfl:=numfl;
@@ -491,11 +506,12 @@ var fl:array[1..maxfiles] of astr;
     end;
   end;
 
+  { Test the selected archives for errors. }
   procedure testfiles(b:integer; fn:astr; delbad:boolean; var abort,next:boolean);
-  var fi:file of byte;
-      f:ulfrec;
-      oldboard,pl,rn,atype:integer;
-			ok:boolean;
+  var fi:file of byte;  { File of byte records }
+      f:ulfrec;  { File directory entry }
+      oldboard,pl,rn,atype:integer;  { Previous selection to restore, File record position or block count, Record number, Archive format }
+			ok:boolean;  { Operation succeeded }
   begin
     oldboard:=fileboard;
     if (fileboard<>b) then changefileboard(b);
@@ -539,11 +555,12 @@ var fl:array[1..maxfiles] of astr;
 		fileboard:=oldboard;
   end;
 
+  { Apply archive comments to selected files. }
   procedure cmtfiles(b:integer; fn:astr; var abort,next:boolean);
-  var fi:file of byte;
-      f:ulfrec;
-      oldboard,pl,rn,atype:integer;
-      ok:boolean;
+  var fi:file of byte;  { File of byte records }
+      f:ulfrec;  { File directory entry }
+      oldboard,pl,rn,atype:integer;  { Previous selection to restore, File record position or block count, Record number, Archive format }
+      ok:boolean;  { Operation succeeded }
 	begin
 		oldboard:=fileboard;
     if (fileboard<>b) then changefileboard(b);
@@ -575,14 +592,15 @@ var fl:array[1..maxfiles] of astr;
     fileboard:=oldboard;
   end;
 
+	{ Repack the selected archives. }
 	procedure cvtfiles(b:integer; fn:astr; toa:integer;
                      var c_files,c_oldsiz,c_newsiz:longint;
                      var abort,next:boolean);
-  var fi:file of byte;
-      f:ulfrec;
+  var fi:file of byte;  { File of byte records }
+      f:ulfrec;  { File directory entry }
       s:astr;
-      oldboard,pl,rn,atype:integer;
-      ok:boolean;
+      oldboard,pl,rn,atype:integer;  { Previous selection to restore, File record position or block count, Record number, Archive format }
+      ok:boolean;  { Operation succeeded }
 	begin
     oldboard:=fileboard;
     if (fileboard<>b) then changefileboard(b);
@@ -1103,14 +1121,15 @@ end;
 
 
 {* Undef *}
+{ Repack the selected archives. }
 procedure cvtfiles(b:integer; fn:astr; var c_files,c_oldsiz,c_newsiz:longint;
                    var abort,next:boolean);
-var fi:file of byte;
-    f:ulfrec;
-    s,ps,ns,es:astr;
-		oldsiz,newsiz:longint;
-    oldboard,pl,rn,atype:integer;
-    ok:boolean;
+var fi:file of byte;  { File of byte records }
+    f:ulfrec;  { File directory entry }
+    s,ps,ns,es:astr;  { Path component }
+		oldsiz,newsiz:longint;  { Saved trunc, Size after conversion }
+    oldboard,pl,rn,atype:integer;  { Previous selection to restore, File record position or block count, Record number, Archive format }
+    ok:boolean;  { Operation succeeded }
 begin
   oldboard:=fileboard;
   if (fileboard<>b) then changefileboard(b);
@@ -1229,11 +1248,12 @@ begin
   fileboard:=oldboard;
 end;
 
+{ Repack the selected archives. }
 procedure rezipstuff;
-var fn:astr;
-    c_files,c_oldsiz,c_newsiz:longint;
+var fn:astr;  { File name }
+    c_files,c_oldsiz,c_newsiz:longint;  { Archive count, Original archive bytes, Repacked archive bytes }
     i:integer;
-    abort,next,ok1:boolean;
+    abort,next,ok1:boolean;  { Cancellation requested, Skip to the next entry, Result of pynq }
 begin
   prfmsg('ARRECRCH','');
   prfmsg('ARRECRCF','');

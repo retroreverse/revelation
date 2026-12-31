@@ -24,6 +24,7 @@ procedure memm(scurmenu:astr; var menuchanged:boolean);
 
 implementation
 
+{ Modify a command. }
 procedure memm(scurmenu:astr; var menuchanged:boolean);
 var i1,i2,ii,z:integer;
     c:char;

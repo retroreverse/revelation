@@ -24,18 +24,20 @@ implementation
 const
   aresure='Are You Sure This Is What You Want';
 
+{ Check the selected configuration option. }
 function wantit:boolean;
 begin
   nl; wantit:=pynq(aresure);
 end;
 
 
+{ Configure FidoNet settings. }
 procedure pofido;
-var NetworkF:File of NetworkRec;
+var NetworkF:File of NetworkRec;  { File of network records }
     c:char;
-    cc:integer;
+    cc:integer;  { Command character }
     s:string[27];
-    abort,next,done,changed:boolean;
+    abort,next,done,changed:boolean;  { Cancellation requested, Skip to the next entry, Loop exit flag, Unsaved edits }
 begin
   done:=FALSE;
   repeat

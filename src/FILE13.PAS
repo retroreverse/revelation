@@ -1,3 +1,4 @@
+{ File directory sorting. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S+,V-}
 unit file13;
 
@@ -13,14 +14,15 @@ procedure sort;
 
 implementation
 
-var totfils,totbases:longint;
-    bubblesortend:integer;
-    sortt:char;
-    isascend:boolean;
+var totfils,totbases:longint;  { File count, Number of areas }
+    bubblesortend:integer;  { Last unsorted entry }
+    sortt:char;  { Sort order }
+    isascend:boolean;  { Ascending sort order }
     scanoffline:boolean;  {Used with sort procedure}
 
+{ Exchange sort entries. }
 procedure switch(a,b:integer);
-var f1,f2:ulfrec;
+var f1,f2:ulfrec;  { File directory entry }
 begin
   {$I-} reset(ulff); {$I+}
   seek(ulff,a); read(ulff,f1);
@@ -29,10 +31,12 @@ begin
   if (filerec(ulff).mode<>fmclosed) then close(ulff);
 end;
 
+{ Compare the selected sort keys. }
 function greater(islesser,isequ:boolean; r1,r2:integer):boolean;
-var f1,f2:ulfrec;
+var f1,f2:ulfrec;  { File directory entry }
     b,c:boolean;
 
+  { Calculate the first sort key. }
   procedure figure1;
   begin
     case sortt of
@@ -55,6 +59,7 @@ var f1,f2:ulfrec;
     end;
   end;
 
+  { Calculate the second sort key. }
   procedure figure2;
   begin
     case sortt of
@@ -96,10 +101,11 @@ end;
  *  While I personally think labels are stupid as *@#((#@!#$, and they look  *
  *  like *#$@*, I kept them in for lack of a better idea!                    *
  *)
+{ Order the file directory entries. }
 procedure mainsort(pl:integer);
 label 10,20,30,40,50,60,70,80;
 const maxsortrec=2000;   (* maximum size of directory which can be processed *)
-var hold,pass:array[1..maxsortrec] of integer;
+var hold,pass:array[1..maxsortrec] of integer;  { Hold table, Pass number }
     a,b,c,d,e,f,x:integer;
 begin
   a:=pl; b:=0; c:=0; d:=1; e:=1; f:=0;
@@ -152,16 +158,18 @@ begin
   goto 10;
 end;
 
+{ Reverse the sort order. }
 procedure flipit(pl:integer);
 var i:integer;
 begin
   for i:=1 to pl div 2 do switch(i,(pl-i)+1);
 end;
 
+{ Order the file directory entries. }
 procedure bubblesort(pl:integer);
-var f1,f2:ulfrec;
-    i,j,numdone:integer;
-    foundit:boolean;
+var f1,f2:ulfrec;  { File directory entry }
+    i,j,numdone:integer;  { Entries processed }
+    foundit:boolean;  { Match located }
 begin
   if (bubblesortend>pl) then bubblesortend:=pl;  { should never happen, but...}
   numdone:=0;
@@ -191,6 +199,7 @@ begin
 
 end;
 
+{ Analyze the file list for sorting. }
 function analysis(pl:integer):integer;
 var i,j:integer;
     c1,c2:boolean;
@@ -217,9 +226,10 @@ begin
   end;
 end;
 
+{ Order the file directory entries. }
 procedure sortfiles(b:integer; var abort,next:boolean);
 var s:string;
-    oldboard,pl,sortt:integer;
+    oldboard,pl,sortt:integer;  { Previous selection to restore, File record position or block count, Sort order }
 begin
   oldboard:=fileboard;
   if (fileboard<>b) then changefileboard(b);
@@ -251,12 +261,13 @@ begin
   fileboard:=oldboard;
 end;
 
+{ Scan the directory before sorting. }
 procedure scanfiles(b:integer; var abort,next:boolean);
-var verifyexist,s:string;
-    count,oldboard,pl,sortt:integer;
-    fff:ulfrec;
-    fil:file of byte;
-    v:verbrec;
+var verifyexist,s:string;  { Result of fsearch }
+    count,oldboard,pl,sortt:integer;  { Number of entries, Previous selection to restore, File record position or block count, Sort order }
+    fff:ulfrec;  { File directory entry }
+    fil:file of byte;  { File of byte records }
+    v:verbrec;  { Extended file description }
 begin
   oldboard:=fileboard;
   if (fileboard<>b) then changefileboard(b);
@@ -305,12 +316,13 @@ begin
   fileboard:=oldboard;
 end;
 
+{ Order the file directory entries. }
 procedure sort;
-var f:ulfrec;
-    sortstart,sortend,tooktime:datetimerec;
+var f:ulfrec;  { File directory entry }
+    sortstart,sortend,tooktime:datetimerec;  { Calendar and clock fields }
     i:integer;
     c:char;
-    global,abort,next,savepause:boolean;
+    global,abort,next,savepause:boolean;  { Apply across areas, Cancellation requested, Skip to the next entry, Saved pause }
 begin
   savepause:=(pause in thisuser.ac);
   if (savepause) then thisuser.ac:=thisuser.ac-[pause];

@@ -42,6 +42,7 @@ function pdt2mdyhms(pdtpp:packdatetimepp):string;
 
 implementation
 
+{ Decode a packed time. }
 procedure pt2dt(pt:packtime; var dt:ldatetimerec);
 begin
   with dt do begin
@@ -52,6 +53,7 @@ begin
   end;
 end;
 
+{ Pack the time fields. }
 procedure dt2pt(dt:ldatetimerec; var pt:packtime);
 begin
   with dt do begin
@@ -61,6 +63,7 @@ begin
   end;
 end;
 
+{ Decode a packed date. }
 procedure pd2dt(pd:packdate; var dt:ldatetimerec);
 begin
   with dt do begin
@@ -71,6 +74,7 @@ begin
   end;
 end;
 
+{ Pack the date fields. }
 procedure dt2pd(dt:ldatetimerec; var pd:packdate);
 begin
   with dt do begin
@@ -80,49 +84,55 @@ begin
   end;
 end;
 
+{ Unpack the date and time fields. }
 procedure pdt2dt(pdt:packdatetime; var dt:ldatetimerec);
-var pd:packdate;
-    pt:packtime;
+var pd:packdate;  { Argument to pd2dt }
+    pt:packtime;  { Argument to pt2dt }
 begin
   pd[1]:=pdt[1]; pd[2]:=pdt[2]; pd[3]:=pdt[3];
   pt[1]:=pdt[4]; pt[2]:=pdt[5]; pt[3]:=pdt[6];
   pd2dt(pd,dt); pt2dt(pt,dt);
 end;
 
+{ Pack the date and time fields. }
 procedure dt2pdt(dt:ldatetimerec; var pdt:packdatetime);
-var pd:packdate;
-    pt:packtime;
+var pd:packdate;  { Argument to dt2pd }
+    pt:packtime;  { Argument to dt2pt }
 begin
   dt2pd(dt,pd); dt2pt(dt,pt);
   pdt[1]:=pd[1]; pdt[2]:=pd[2]; pdt[3]:=pd[3];
   pdt[4]:=pt[1]; pdt[5]:=pt[2]; pdt[6]:=pt[3];
 end;
 
+{ Read the system date and time. }
 procedure getdatetime(var dt:ldatetimerec);
-var dow:word;
+var dow:word;  { Calendar fields }
 begin
   getdate(dt.year,dt.month,dt.day,dow);
   gettime(dt.hour,dt.min,dt.sec,dt.sec100);
 end;
 
+{ Read the system date and time. }
 procedure getpackdatetime(pdtpp:packdatetimepp);
-var dt:ldatetimerec;
+var dt:ldatetimerec;  { Calendar and clock fields }
 begin
   getdatetime(dt);
   dt2pdt(dt,pdtpp^);
 end;
 
+{ Determine the weekday. }
 procedure getdayofweek(var dow:byte);
-var y,m,d,dd:word;
+var y,m,d,dd:word;  { Calendar fields }
 begin
   getdate(y,m,d,dd);
   dow:=dd;
 end;
 
+{ Parse a packed date. }
 procedure s2pd(s:string; var pd:packdate; var errors:byte);
-var dt:ldatetimerec;
+var dt:ldatetimerec;  { Calendar and clock fields }
     m,d,y:longint;
-    y1,m1,d1,dow1:word;
+    y1,m1,d1,dow1:word;  { Calendar fields }
     zz:integer;
 begin
   errors:=0;
@@ -148,11 +158,13 @@ begin
   dt2pd(dt,pd);
 end;
 
+{ Format a network date. }
 Function NetDate(NetStr:string):string;
 Var
- Day,Month,Year:string[2];
- time:string[6];
+ Day,Month,Year:string[2];  { Calendar fields }
+ time:string[6];  { File time stamp }
 
+ { Convert text to uppercase. }
  Function AllCaps(s:string):string;
  Var
   i:integer;
@@ -183,12 +195,13 @@ Begin
 End;
 
 
+{ Format a message timestamp. }
 function msgdt(pdtpp:packdatetimepp):string;
 var s,x:string;
-    pdt:packdatetime;
-    dt:ldatetimerec;
+    pdt:packdatetime;  { Date and time stamp }
+    dt:ldatetimerec;  { Calendar and clock fields }
     i:integer;
-    ispm:boolean;
+    ispm:boolean;  { Afternoon indicator }
 begin
   pdt:=pdtpp^;
   pdt2dt(pdt,dt);
@@ -210,12 +223,13 @@ begin
   msgdt:=s;
 end;
 
+{ Format a packed timestamp. }
 function pdt2dat(pdtpp:packdatetimepp; dow:byte):string;
 var s,x:string;
-    pdt:packdatetime;
-    dt:ldatetimerec;
+    pdt:packdatetime;  { Date and time stamp }
+    dt:ldatetimerec;  { Calendar and clock fields }
     i:integer;
-    ispm:boolean;
+    ispm:boolean;  { Afternoon indicator }
 begin
   pdt:=pdtpp^;
   pdt2dt(pdt,dt);
@@ -237,11 +251,13 @@ begin
   pdt2dat:=s;
 end;
 
+{ Format a packed timestamp. }
 function pdt2mdyhms(pdtpp:packdatetimepp):string;
-var pdt:packdatetime;
-    dt:ldatetimerec;
+var pdt:packdatetime;  { Date and time stamp }
+    dt:ldatetimerec;  { Calendar and clock fields }
     s:string;
 
+  { Convert a number to text. }
   function cstr(i:integer):string;
   var s:string;
   begin

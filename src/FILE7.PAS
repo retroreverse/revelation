@@ -1,3 +1,4 @@
+{ ASCII file transfers. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S+,V-}
 unit file7;
 
@@ -13,15 +14,17 @@ procedure sendascii(fn:astr);
 
 implementation
 
+{ Receive a plain text file. }
 procedure recvascii(fn:astr; var dok:boolean; tpb:real);
-var f:file;
+var f:file;  { Working binary file }
     r1:array[0..1023] of byte;
-    byte_count,start_time:longint;
-    bytes_this_line,kbyte_count,line_count:integer;
+    byte_count,start_time:longint;  { Bytes transferred, Transfer start time }
+    bytes_this_line,kbyte_count,line_count:integer;  { Line length, Kilobytes transferred, Lines transferred }
     b:byte;
-    start,abort,error,done,timeo,kba,prompti:boolean;
+    start,abort,error,done,timeo,kba,prompti:boolean;  { Loop control, cancellation and selection state }
     c:char;
 
+    { Poll the keyboard during transfer. }
     procedure checkkb;
     var c:char;
     begin
@@ -110,12 +113,14 @@ begin
   dok:=not abort;
 end;
 
+{ Transmit a plain text file. }
 procedure sendascii(fn:astr);
-var f:file of char;
+var f:file of char;  { File of char records }
     i:integer;
     c,c1:char;
-    abort:boolean;
+    abort:boolean;  { Cancellation requested }
 
+  { Check for a transfer control key. }
   procedure ckey;
   begin
     checkhangup;

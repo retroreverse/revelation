@@ -22,13 +22,14 @@ procedure voteprint;
 
 implementation
 
+{ Initialize voting data. }
 procedure initvotes;
-var vdata:file of vdatar;
-    cv,tv,ii:integer;
+var vdata:file of vdatar;  { File of vdatar records }
+    cv,tv,ii:integer;  { Loop index }
     s,i1,i2:astr;
-    vd:vdatar;
-    t1,tf,abort,next:boolean;
-    u1:userrec;
+    vd:vdatar;  { Vote data }
+    t1,tf,abort,next:boolean;  { Cancellation requested, Skip to the next entry }
+    u1:userrec;  { Caller account }
 begin
   assign(vdata,systat.systempath+'voting.dat');
   {$I-} reset(vdata); {$I+}
@@ -86,12 +87,13 @@ begin
   close(vdata);
 end;
 
+{ Display voting information. }
 Procedure VotePrint;
-Var vdata:file of vdatar;
-    vd:vdatar;
-    user:userrec;
-    t:text;
-    vn,i1,i2:integer;
+Var vdata:file of vdatar;  { File of vdatar records }
+    vd:vdatar;  { Vote data }
+    user:userrec;  { Caller account }
+    t:text;  { Stream for Systat.TextPath }
+    vn,i1,i2:integer;  { Loop index }
     s1,s2:astr;
 Begin
   Assign(t,Systat.TextPath+'VOTES.TXT');

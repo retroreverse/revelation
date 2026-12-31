@@ -21,22 +21,25 @@ procedure poarcconfig;
 
 implementation
 
+{ Format an archive command field. }
 function nt(s:string):string;  {95á7}
 begin
   if s<>'' then nt:=s else nt:='*None*';
 end;
 
+{ Format an alternate archive field. }
 function nt2(i:integer):string;
 begin
   if i<>-1 then nt2:=cstr(i) else nt2:='-1 (ignores)';
 end;
 
+{ Edit archive formats and command lines. }
 procedure poarcconfig;
-var ii,i2,numarcs:integer;
+var ii,i2,numarcs:integer;  { Number of archive formats }
     c:char;
     s:astr;
     bb:byte;
-    abort,next,changed:boolean;
+    abort,next,changed:boolean;  { Cancellation requested, Skip to the next entry, Unsaved edits }
 begin
   numarcs:=1;
   while (systat.filearcinfo[numarcs].ext<>'') and (numarcs<7) do

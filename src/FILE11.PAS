@@ -1,3 +1,4 @@
+{ File area browsing and selection. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S+,V-}
 unit file11;
 
@@ -18,21 +19,24 @@ implementation
 Uses Emulate, file0, file1;
 
 
+{ Check whether this caller may see the file. }
 function cansee(f:ulfrec):boolean;
 begin
   cansee:=((not (notval in f.filestat)) or (aacs(systat.seeunval)));
 end;
 
+{ Check upload restrictions. }
 function isulr:boolean;
 begin
   isulr:=((systat.uldlratio) and (not systat.fileptratio));
 end;
 
 
+{ Switch the active file area. }
 procedure fbasechange(var done:boolean; mstr:astr);
 var s:astr;
     i,temp:integer;
-    count:byte;
+    count:byte;  { Number of entries }
 begin
   if (mstr<>'') then
     case mstr[1] of
@@ -78,6 +82,7 @@ begin
   end;
 end;
 
+{ Prepare a temporary directory. }
 procedure createtempdir;
 var s:astr;
     i:integer;
@@ -111,9 +116,11 @@ begin
   end;
 end;
 
+{ Show file area statistics. }
 procedure fbasestats;
 var s:astr;
 
+  { Show a value or mark it absent. }
   function dv(s:string; b:boolean):string; (* Determine Variable *)
   begin
     if (b) then dv:=s else dv:='None.';

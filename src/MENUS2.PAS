@@ -28,11 +28,12 @@ procedure movemenubar(movelen : integer);
 
 implementation
 
+{ Load the menu definition. }
 procedure readin;
-var globalmenu,filv:text;
-    s,lcmdlistentry:astr;
+var globalmenu,filv:text;  { Stream for systat.menupath, Stream for curmenu }
+    s,lcmdlistentry:astr;  { Command listing entry }
     i,j:integer;
-    useglobal,b:boolean;
+    useglobal,b:boolean;  { Include global commands }
 begin
   cmdlist:='';
   noc:=0;
@@ -158,18 +159,21 @@ begin
   end;
 end;
 
+{ Display available commands. }
 procedure showcmds(listtype:integer);
 const sepr9=#3#5+#3#9+':'+#3#5;
-var i,j,numrows:integer;
+var i,j,numrows:integer;  { Number of rows }
     s,s1:astr;
-    abort,next:boolean;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 
+  { Render a menu entry. }
   function type1(i:integer):astr;
   begin
     type1:=mn(i,3)+mlnnomci(cmdr^[i].ckeys,3)+mlnnomci(cmdr^[i].cmdkeys,4)+
            mlnnomci(cmdr^[i].mstring,15);
   end;
 
+  { Show the flag letter or a dash. }
   function sfl(b:boolean; c:char):char;
   begin
     if (b) then sfl:=c else sfl:='-';
@@ -219,6 +223,7 @@ begin
   else prfmsg('MNUNOCOM','');
 end;
 
+{ Test access to this command. }
 function oksecurity(i:integer; var cmdnothid:boolean):boolean;
 begin
   oksecurity:=FALSE;
@@ -227,13 +232,15 @@ begin
   oksecurity:=TRUE;
 end;
 
+{ Render the current menu. }
 procedure genericmenu(t:integer);
-var glin:array [1..maxmenucmds] of astr;
+var glin:array [1..maxmenucmds] of astr;  { Glin table }
     s,s1:astr;
-    gcolors:array [1..3] of byte;
-    onlin,i,j,colsiz,numcols,numglin,maxright:integer;
-    abort,next,b,cmdnothid:boolean;
+    gcolors:array [1..3] of byte;  { Generated menu palette }
+    onlin,i,j,colsiz,numcols,numglin,maxright:integer;  { Caller online status, Menu column width, Number of columns, Global line count, Rightmost column }
+    abort,next,b,cmdnothid:boolean;  { Cancellation requested, Skip to the next entry, Command visible to caller }
 
+  { Generate a color menu. }
   function gencolored(keys,desc:astr; acc:boolean):astr;
   begin
     s:=desc;
@@ -248,6 +255,7 @@ var glin:array [1..maxmenucmds] of astr;
     gencolored:=#3+chr(gcolors[3])+desc;
   end;
 
+  { Handle a semicolon command sequence. }
   function semicmd(s:string; x:integer):string;
   var i,p:integer;
   begin
@@ -261,6 +269,7 @@ var glin:array [1..maxmenucmds] of astr;
     semicmd:=s;
   end;
 
+  { Select generated menu colors. }
   procedure newgcolors(s:string);
   var s1:string;
   begin
@@ -269,6 +278,7 @@ var glin:array [1..maxmenucmds] of astr;
     s1:=semicmd(s,3); if (s1<>'') then gcolors[3]:=value(s1);
   end;
 
+  { Generate the tutorial menu. }
   procedure gen_tuto;
   var i,j:integer;
       b:boolean;
@@ -291,6 +301,7 @@ var glin:array [1..maxmenucmds] of astr;
     end;
   end;
 
+  { Strip terminal formatting from the text. }
   procedure stripc(var s1:astr);
   var s:astr;
       i:integer;
@@ -303,6 +314,7 @@ var glin:array [1..maxmenucmds] of astr;
     s1:=s;
   end;
 
+  { Adjust menu text for display. }
   procedure fixit(var s:astr; len:integer);
   var s1:astr;
   begin
@@ -314,10 +326,11 @@ var glin:array [1..maxmenucmds] of astr;
       if (length(s1)>len) then s:=s1;
   end;
 
+  { Render the current menu. }
   procedure gen_norm;
   var s1:astr;
       i,j:integer;
-      b,un,hid:boolean;
+      b,un,hid:boolean;  { Account number }
   begin
     s1:=''; onlin:=0; numglin:=1; maxright:=0; glin[1]:='';
     for i:=1 to noc do begin
@@ -349,6 +362,7 @@ var glin:array [1..maxmenucmds] of astr;
     if (onlin=0) then dec(numglin);
   end;
 
+  { Center text in the available width. }
   function tcentered(c:integer; s:astr):astr;
   const spacestr='                                               ';
   begin
@@ -358,6 +372,7 @@ var glin:array [1..maxmenucmds] of astr;
     tcentered:=copy(spacestr,1,c)+s;
   end;
 
+  { Draw menu titles. }
   procedure dotitles;
   var i:integer;
       b:boolean;
@@ -401,6 +416,7 @@ begin
                  abort,next);
 end;
 
+{ Locate a menu bar tab. }
 function bartabpos(workstr : string) : byte;
 var byt : byte;
 begin
@@ -412,16 +428,18 @@ begin
  bartabpos := byt - 1;
 end;
 
+{ Strip menu bar tab markers. }
 function deletebartabs(workstr : string) : string;
 begin
  delete(workstr, 1, bartabpos(workstr));
  deletebartabs := workstr;
 end;
 
+{ Render the current menu. }
 procedure showthismenu;
 var s:astr;
     CmdNotHid,
-    Ok        : Boolean;
+    Ok        : Boolean;  { Operation succeeded }
     i         : integer;
 
 begin
@@ -486,11 +504,12 @@ begin
   End;
 end;
 
+{ Resolve the highlighted command. }
 function getbarcommandnum(searchbar : byte) : byte;
 var intgr,
     commandnum,
-    barsfound   : integer;
-    cmdnothid   : boolean;
+    barsfound   : integer;  { Menu bars identified }
+    cmdnothid   : boolean;  { Command visible to caller }
 begin
  intgr := 1; barsfound := 0; commandnum := -1;
  while (intgr <= noc) and (commandnum <> barsfound) do begin
@@ -507,11 +526,13 @@ begin
 end;
 
 
+{ Move the menu highlight. }
 procedure movemenubar(movelen : integer);
-var oldmenubar : byte;
+var oldmenubar : byte;  { Saved menubar }
     colorstr,
     s          : string;
 
+ { Fetch the command description. }
  function getdesc(barnum : byte) : string;
  begin
   getdesc := cmdr^[getbarcommandnum(barnum)].sdesc;

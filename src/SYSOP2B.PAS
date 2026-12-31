@@ -25,16 +25,19 @@ implementation
 const
   aresure='Are You Sure This Is What You Want';
 
+{ Check the selected configuration option. }
 function wantit:boolean;
 begin
   nl; wantit:=pynq(aresure);
 end;
 
+{ Handle an unchanged setting. }
 procedure noch;
 begin
   print('No Change.');
 end;
 
+{ Format the configured hours. }
 function phours(s:astr; lotime,hitime:integer):astr;
 begin
   if (lotime<>hitime) then
@@ -44,6 +47,7 @@ begin
     phours:=s;
 end;
 
+{ Read the start and end times. }
 procedure gettimerange(s:astr; var st1,st2:integer);
 var t1,t2,t1h,t1m,t2h,t2m:integer;
 begin
@@ -73,12 +77,13 @@ begin
   end;
 end;
 
+{ Edit system paths and operating hours. }
 procedure pofile;
 var s:string[80];
     i:integer;
     c:char;
     Changed,
-    abort,next,done:boolean;
+    abort,next,done:boolean;  { Cancellation requested, Skip to the next entry, Loop exit flag }
 begin
   done:=FALSE;
   repeat

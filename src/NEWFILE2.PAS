@@ -23,10 +23,11 @@ Procedure MoveFiles(num:integer;var moved:boolean);
 Implementation
 
 {This Procedure is undefined}
+{ Credit the uploader for the file. }
 Procedure creditfile(var u:userrec; un:integer; var f:ulfrec; credit:boolean);
 Var
-  rfpts:real;
-  gotpts:longint;
+  rfpts:real;  { File credit before rounding }
+  gotpts:longint;  { Points awarded }
 
 Begin
   if (not systat.fileptratio) then
@@ -60,18 +61,20 @@ Begin
   if (un=usernum) then showudstats;
 End;
 
+{ Edit file directory entries. }
 Procedure EditFileList(num:integer);
 Var
-  ff:file;
-  u:userrec;
-  f,f1:ulfrec;
-  v:verbrec;
-  fn,fd,s,sel:astr;
-  fsize:longint;
-  t,count,cnt,pl,rn,i,x:integer;
+  ff:file;  { Working binary file }
+  u:userrec;  { Caller account }
+  f,f1:ulfrec;  { File directory entry }
+  v:verbrec;  { Extended file description }
+  fn,fd,s,sel:astr;  { File name }
+  fsize:longint;  { File size in bytes }
+  t,count,cnt,pl,rn,i,x:integer;  { Number of entries, File record position or block count, Record number }
   c,c1:char;
-  ClearLine,dontshowlist,done,done2,abort,next,last:boolean;
+  ClearLine,dontshowlist,done,done2,abort,next,last:boolean;  { Loop control, cancellation and selection state }
 
+{ Draw the file editing window. }
 Procedure DrawEditBox;
 Begin
   cls;
@@ -92,6 +95,7 @@ Begin
   sprompt(#3#9'ศอออออออออออออออออออออออออออออออออออออออออออออผ^M');
 End;
 
+{ Display details of the selected file. }
 Procedure ShowFileInfo(Var FileRec:ulfrec);
 Var
  x:LongInt;
@@ -138,6 +142,7 @@ Begin
   End;
 End;
 
+{ Display the current command prompt. }
 Procedure DrawPrompt(Var Clearit:boolean);
 Var  i:integer;
 Begin
@@ -463,16 +468,17 @@ Begin
   dosansion:=FALSE;
 End;
 
+{ Move the selected files. }
 Procedure MoveFiles(num:integer;var moved:boolean);
 Var
-  ff:file;
-  f,f1:ulfrec;
-  v:verbrec;
-  s,s1,s2,s3,fl,fn:astr;
+  ff:file;  { Input binary file }
+  f,f1:ulfrec;  { File directory entry }
+  v:verbrec;  { Extended file description }
+  s,s1,s2,s3,fl,fn:astr;  { Archive file list, File name }
   x,x1,i:longint;
-  pl,rn,dbn,oldfileboard,oldf:integer;
+  pl,rn,dbn,oldfileboard,oldf:integer;  { File record position or block count, Record number, File area to check, Previous selection to restore, Saved fileboard }
   c:char;
-  espace,nospace,done,abort,next,ok:boolean;
+  espace,nospace,done,abort,next,ok:boolean;  { Loop control, cancellation and selection state }
   ram:integer;
 
 Begin

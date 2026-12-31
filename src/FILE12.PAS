@@ -1,3 +1,4 @@
+{ Batch upload queue. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S+,V-}
 unit file12;
 
@@ -19,6 +20,7 @@ procedure batchinfo;
 
 implementation
 
+{ Remove an entry from the upload queue. }
 procedure delubatch(n:integer);
 var c:integer;
 begin
@@ -29,10 +31,11 @@ begin
   end;
 end;
 
+{ Show the upload queue. }
 procedure listubatchfiles;
 var s,s1:astr;
     i,j:integer;
-    abort,next:boolean;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
   if (numubatchfiles=0) then
     prfmsg('FBUBQEMP','')
@@ -62,6 +65,7 @@ begin
   end;
 end;
 
+{ Remove selected uploads. }
 procedure removeubatchfiles;
 var s:astr;
     i:integer;
@@ -81,6 +85,7 @@ begin
     until (s<>'?');
 end;
 
+{ Empty the upload queue. }
 procedure clearubatch;
 begin
   prfmsg('FBCUQP','');
@@ -90,32 +95,34 @@ begin
   end;
 end;
 
+{ Receive the queued uploads. }
 procedure batchul;
-var fi:file of byte;
-		dirinfo:searchrec;
-		f:ulfrec;
-		v:verbrec;
-		tott:real;
+var fi:file of byte;  { File of byte records }
+		dirinfo:searchrec;  { DOS directory search result }
+		f:ulfrec;  { File directory entry }
+		v:verbrec;  { Extended file description }
+		tott:real;  { Elapsed transfer time }
 		n:integer;
-		batfile:text;
-		toxfer:integer;
-		readlog:boolean;
-		pointsreqd:longint;
+		batfile:text;  { Working text stream }
+		toxfer:integer;  { Pending transfer size }
+		readlog:boolean;  { Inspect transfer results }
+		pointsreqd:longint;  { Credits required }
 
 
-		tblks,tblks1:longint;
-		tpts,tpts1,tnfils,tnfils1:integer;
+		tblks,tblks1:longint;  { Block count, Transfer subtotal }
+		tpts,tpts1,tnfils,tnfils1:integer;  { Total points, Transfer subtotal, File count }
 
-		xferstart,xferend,tooktime,takeawayulrefundgot1,ulrefundgot1:datetimerec;
-		tconvtime1,st1:datetimerec;
-		pc,fn,s:astr;
-		st,tconvtime,convtime,ulrefundgot,takeawayulrefundgot:real;
-		totb,totfils,totb1,totfils1,cps,lng,totpts:longint;
-		i,p,hua,pl,dbn,blks,gotpts,ubn,filsuled,oldboard,passn:integer;
+		xferstart,xferend,tooktime,takeawayulrefundgot1,ulrefundgot1:datetimerec;  { Calendar and clock fields }
+		tconvtime1,st1:datetimerec;  { Calendar and clock fields }
+		pc,fn,s:astr;  { File name }
+		st,tconvtime,convtime,ulrefundgot,takeawayulrefundgot:real;  { Total time spent converting, Time spent converting archives, Time credited for upload, Reverse upload time credit }
+		totb,totfils,totb1,totfils1,cps,lng,totpts:longint;  { Total block count, File count, File subtotal, Characters per second, Data length, Cumulative points }
+		i,p,hua,pl,dbn,blks,gotpts,ubn,filsuled,oldboard,passn:integer;  { File record position or block count, Block count, Points awarded, Upload count, Previous selection to restore, Pass number }
 		c:char;
 		abort,ahangup,next,done,dok,kabort,wenttosysop,ok,convt,
-			beepafter,fok,nospace,savpause:boolean;
+			beepafter,fok,nospace,savpause:boolean;  { Signal completion, Operation succeeded, Insufficient space, Saved pause }
 
+	{ Check for duplicate queued uploads. }
 	function notinubatch(fn:astr):boolean;
 	var i:integer;
 	begin
@@ -125,6 +132,7 @@ var fi:file of byte;
 		notinubatch:=TRUE;
 	end;
 
+	{ Locate an upload in the batch. }
 	function ubatchnum(fn:astr):integer;
 	var i:integer;
 	begin
@@ -134,11 +142,13 @@ var fi:file of byte;
 			if (fn=sqoutsp(ubatch[i].fn)) then ubatchnum:=i;
 	end;
 
+	{ Select the plural suffix for a count. }
 	function plural:string;
 	begin
 		if (totfils<>1) then plural:='s' else plural:='';
 	end;
 
+	{ Process disconnect after transfer. }
 	procedure processhangup;
 	begin
 		ahangup:=FALSE;
@@ -530,6 +540,7 @@ begin
   if (savpause) then thisuser.ac:=thisuser.ac+[pause];
 end;
 
+{ Summarize the batch queue. }
 procedure batchinfo;
 begin
   if (numbatchfiles<>0) then prfmsg('FBFLIDQ',cstr(numbatchfiles));

@@ -25,16 +25,19 @@ implementation
 const
   aresure='Are You Sure This Is What You Want';
 
+{ Check the selected configuration option. }
 function wantit:boolean;
 begin
   nl; wantit:=pynq(aresure);
 end;
 
+{ Handle an unchanged setting. }
 procedure noch;
 begin
   print('No change.');
 end;
 
+{ Display a modem command string. }
 function showmodemstring(s:astr):astr;
 var o:astr;
     i:integer;
@@ -51,9 +54,10 @@ begin
   showmodemstring:=o;
 end;
 
+{ Edit a modem command. }
 procedure newmodemstring(var vs:astr; what:astr; len:integer);
 var i:integer;
-    changed:boolean;
+    changed:boolean;  { Unsaved edits }
 begin
   print('Current modem '+what+' string: "'+showmodemstring(vs)+'"');
   nl;
@@ -92,17 +96,19 @@ begin
 end;
 *)
 
+{ Edit modem commands and connection settings. }
 procedure pomodem;
 var
  s:string[80];
- i,c1,c2,cc:integer;
+ i,c1,c2,cc:integer;  { Command character }
  c,ccc:char;
- abort,next,done,changed:boolean;
+ abort,next,done,changed:boolean;  { Cancellation requested, Skip to the next entry, Loop exit flag, Unsaved edits }
 
+{ Read the connection speed. }
 Function GetBaudRate: Longint;
 Var
- InSpeed: string[5];
- OutBaud: LongInt;
+ InSpeed: string[5];  { Result of stripextraspaces }
+ OutBaud: LongInt;  { Outgoing line speed }
 Begin
  Prt('Enter New Baud: ');
  Inputmain(inspeed,5,'UE');
@@ -119,9 +125,10 @@ Begin
  If outbaud<>0 Then Getbaudrate:=outbaud;
 End;
 
+{ Read the modem connect code. }
 Function GetConnectCode(CodePrompt,Oldcode: String): String;
 Var
- Newcode:String[20];
+ Newcode:String[20];  { Field being edited }
 Begin
  nl;
  sprompt(#3#5+'Result for '#3#5+Codeprompt+#3#3' : '+#3#5);
@@ -130,9 +137,10 @@ Begin
  GetConnectCode:=newcode;
 End;
 
+{ Decode a modem result code. }
 Function GetResultCode(CodePrompt,Oldcode: String): String;
 Var
- Newcode:String[14];
+ Newcode:String[14];  { Field being edited }
 Begin
  nl;
  sprompt(#3#5+'Result for '#3#5+Codeprompt+#3#3' : '+#3#5);

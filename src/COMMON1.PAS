@@ -52,6 +52,7 @@ implementation
 uses
 	common, common2, common3;
 
+{ Check the supplied password. }
 function checkpw:boolean;
 var s:string[20];
 begin
@@ -73,10 +74,11 @@ begin
 end;
 
 
+{ Process a chat line. }
 procedure cline(var s:string; dd:string);
 var i,u:integer;
-    sx,sy,sz:byte;
-    b,savwindowon:boolean;
+    sx,sy,sz:byte;  { Saved cursor position, Data length }
+    b,savwindowon:boolean;  { Saved cwindowon }
 begin
   sx:=wherex; sy:=wherey; sz:=textattr;
   savwindowon:=cwindowon;
@@ -100,8 +102,9 @@ begin
   if (not savwindowon) then sclearwindow;
 end;
 
+{ Pause output until the caller responds. }
 procedure pausescr; {FIX} {FIX AFTER .MSG TO STRING}
-var ddt,dt1,dt2:datetimerec;
+var ddt,dt1,dt2:datetimerec;  { Calendar and clock fields }
     i,x:integer;
     s:string[3];
     c:char;
@@ -142,9 +145,10 @@ begin
   if (not hangup) then setc(bb);
 end;
 
+{ Show or erase the wait prompt. }
 procedure wait(b:boolean); {FIX} {AGAIN, FIX AFTER MSG->STR}
 const lastc:byte=0;
-var c,len:integer;
+var c,len:integer;  { Data length }
 begin
   if (b) then begin
     lastc:=curco;
@@ -188,6 +192,7 @@ begin
   end;
 end;*)
 
+{ Prepare the session capture file. }
 procedure inittrapfile;
 begin
   if (systat.globaltrap) or (thisuser.trapactivity) then trapping:=TRUE
@@ -206,6 +211,7 @@ begin
   end;
 end;
 
+{ Control logging of chat text. }
 procedure chatfile(b:boolean);
 var
     s:string[91];
@@ -237,10 +243,11 @@ begin
   end;
 end;
 
+{ Read a line from the local console. }
 procedure local_input1(var i:string; ml:integer; tf:boolean);
 var r:real;
     cp:integer;
-    cc:char;
+    cc:char;  { Command character }
 begin
   cp:=1;
   repeat
@@ -270,22 +277,26 @@ begin
   if (wherey<=hi(windmax)-hi(windmin)) then writeln;
 end;
 
+{ Read a line from the local console. }
 procedure local_input(var i:string; ml:integer);  (* Input uppercase only *)
 begin
   local_input1(i,ml,FALSE);
 end;
 
+{ Read a line from the local console. }
 procedure local_inputl(var i:string; ml:integer);   (* Input lower & upper case *)
 begin
   local_input1(i,ml,TRUE);
 end;
 
+{ Read one of the permitted local keys. }
 procedure local_onek(var c:char; ch:string);                    (* 1 key input *)
 begin
   repeat c:=upcase(readkey) until (pos(c,ch)>0);
   writeln(c);
 end;
 
+{ Poll for a pending input character. }
 function chinkey:char;
 var c:char;
 begin
@@ -316,8 +327,9 @@ begin
     end;
 end;
 
+{ Read a chat line. }
 procedure inli1(var s:string);             (* Input routine for chat *)
-var cv,cc,cp,g,i:integer;
+var cv,cc,cp,g,i:integer;  { Loop index, Command character }
     c,c1:char;
 begin
   cp:=1;
@@ -389,10 +401,11 @@ Type
  InpRec = Array[1..25] Of String[79];
 Var
  LocArrowStr,
- RemArrowStr   : String[3];
+ RemArrowStr   : String[3];  { Remote navigation sequence }
  ArrowWasRem,
- WasRem        : Boolean;
+ WasRem        : Boolean;  { Previously remote }
 
+ { Paint the split chat background. }
  Procedure SetupChatBGround(Regular: Boolean);
  Begin
   Cls;
@@ -400,11 +413,13 @@ Var
   Else PrintF('CHAT_VER');
  End;
 
+ { Append one character to the message. }
  Procedure DoChar(Key: Char; Var X,Y:Byte; LocTop,LocLeft,RemTop,RemLeft,{Top,Left,}MaxLines,Len,Col: Byte; Var Inp:InpRec;
                   Var ArrowStr: String; Regular: Boolean);
- Var WorkStr : String;
+ Var WorkStr : String;  { Work str text }
      Tmp     : Integer;
 
+  { Switch chat cursor positions. }
   Procedure GoSwitchXY(WorkX, WorkY: Byte);
   Begin
    If RemoteInput Then Begin
@@ -417,12 +432,14 @@ Var
    End;
   End;
 
+  { Position the cursor. }
   Procedure SetXY;
   Begin
    GoSwitchXY(X, Y);
    cl(Col);
   End;
 
+  { Clear the display. }
   Procedure Clr(ClrLen: Byte);
   Var TmpX : Byte;
   Begin
@@ -430,6 +447,7 @@ Var
    Else For TmpX := 1 To ClrLen Do prompt(' ');
   End;
 
+  { Clear the active window. }
   Procedure ClrWindow;
   Var TmpY : Byte;
   Begin
@@ -439,6 +457,7 @@ Var
    End;
   End;
 
+  { Keep the position within bounds. }
   Procedure CheckBounds;
   Var TmpY : Byte;
   Begin
@@ -627,20 +646,21 @@ Var
   WasRem := RemoteInput;
  End;
 
+{ Handle split-screen chat. }
 Procedure DoSplitChat(LocTop, LocLeft,
                       RemTop, RemLeft,
                       MaxLines, InpLen : Byte;
                       Regular: Boolean);
 
-Var InpKey       : Char;
+Var InpKey       : Char;  { Argument to GetKey }
     LocInp,
-    RemInp       : InpRec;
-    InUserWindow : Boolean;
+    RemInp       : InpRec;  { Record for rem inp }
+    InUserWindow : Boolean;  { User window active }
     b,
     LocX,
     LocY,
     RemX,
-    RemY         : Byte;
+    RemY         : Byte;  { Argument to DoChar }
 
 Begin
  LocX := 1; LocY := 1; RemX := 1; RemY := 1;
@@ -677,14 +697,15 @@ Begin
 End;
 
 
+{ Run the interactive chat loop. }
 Procedure SplitChat(LocTop, LocLeft,
                     RemTop, RemLeft,
                     MaxLines, InpLen : Byte;
                     Regular: Boolean);
 Var
- ChatStart,ChatEnd,TChatted:DateTimeRec;
- SavEcho,SavPrintingFile:Boolean;
- SavPap:Integer;
+ ChatStart,ChatEnd,TChatted:DateTimeRec;  { Calendar and clock fields }
+ SavEcho,SavPrintingFile:Boolean;  { Saved echo, Saved printingfile }
+ SavPap:Integer;  { Saved pap }
  s:String;
 
 
@@ -734,13 +755,14 @@ Begin
   sprompt(LastPrompt);
 End;
 
+{ Run the interactive chat loop. }
 procedure chat;
-var chatstart,chatend,tchatted:datetimerec;
+var chatstart,chatend,tchatted:datetimerec;  { Calendar and clock fields }
     s,xx:string;
     t1:real;
-    i,savpap:integer;
+    i,savpap:integer;  { Saved pap }
     c:char;
-    savecho,savprintingfile:boolean;
+    savecho,savprintingfile:boolean;  { Saved echo, Saved printingfile }
 begin
   ChatActivated:=FALSE;
   nosound;
@@ -841,12 +863,14 @@ begin
   sprompt(LastPrompt);
 end;
 
+{ Open a DOS shell for the sysop. }
 Procedure SysOpShell(takeuser:boolean);
-var opath:string;
+var opath:string;  { Original directory }
     t:real;
-    sx,sy,ret:integer;
+    sx,sy,ret:integer;  { Saved cursor position, Return code }
     bb:byte;
 
+  { Handle the shell command. }
   procedure dosc;
   var s:string;
       i:integer;
@@ -892,11 +916,12 @@ Begin
   setc(bb);
 End;
 
+{ Run a batch command. }
 procedure globat(i:integer);
-var wind:windowrec;
+var wind:windowrec;  { Saved text window }
     s:string;
     t:real;
-    xx,yy,z,ret:integer;
+    xx,yy,z,ret:integer;  { Return code }
 begin
   xx:=wherex; yy:=wherey; z:=textattr;
   getdir(0,s);
@@ -913,10 +938,11 @@ begin
   gotoxy(xx,yy); textattr:=z;
 end;
 
+{ Exit with a DOS error level. }
 procedure exiterrorlevel;
-var wind:windowrec;
+var wind:windowrec;  { Saved text window }
     s:string;
-    xx,yy,z,ee:integer;
+    xx,yy,z,ee:integer;  { Argument to halt }
     c:char;
     re:boolean;
 begin
@@ -954,12 +980,13 @@ begin
   end;
 end;
 
+{ Display operator functions. }
 procedure showsysfunc;
-var imagef:file of windowrec;
-    wind,swind:windowrec;
+var imagef:file of windowrec;  { File of window records }
+    wind,swind:windowrec;  { Saved text window }
     xx,yy,z:integer;
     c:char;
-    badd:boolean;
+    badd:boolean;  { Badd flag }
 begin
   assign(imagef,systat.SystemPath+'sysfunc.dat');
   {$I-} reset(imagef); {$I+}
@@ -982,9 +1009,10 @@ begin
   end;
 end;
 
+{ Load message scan choices. }
 procedure readinzscanm;
 var
-  zscanfile:file of mbasescan;
+  zscanfile:file of mbasescan;  { File of mbasescan records }
   i:integer;
 begin
   assign(zscanfile,systat.msgpath+memboard.filename+'.scn');
@@ -1003,9 +1031,10 @@ begin
   end;
 end;
 
+{ Save message scan choices. }
 procedure savezscanm;
 var
-  zscanfile:file of mbasescan;
+  zscanfile:file of mbasescan;  { File of mbasescan records }
   temp:mbasescan;
   i:integer;
 begin
@@ -1027,9 +1056,10 @@ begin
   end;
 end;
 
+{ Load file scan choices. }
 procedure readinzscanf;
 var
-  zscanfile:file of fbasescan;
+  zscanfile:file of fbasescan;  { File of fbasescan records }
   i:integer;
   temp:string;
 begin
@@ -1051,9 +1081,10 @@ begin
   end;
 end;
 
+{ Save file scan choices. }
 procedure savezscanf;
 var
-  zscanfile:file of fbasescan;
+  zscanfile:file of fbasescan;  { File of fbasescan records }
   i:integer;
   temp:string;
   temp2:fbasescan;
@@ -1077,6 +1108,7 @@ begin
   end;
 end;
 
+{ Repaint the console for ANSI mode. }
 procedure redrawforansi;
 begin
   if (dosansion) then begin dosansion:=FALSE; topscr; end;

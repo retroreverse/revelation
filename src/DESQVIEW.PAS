@@ -36,8 +36,9 @@ FUNCTION  Dv_Video_Buffer : WORD; {returns address of video buffer}
 IMPLEMENTATION
 
 VAR
-  Reg : REGISTERS;
+  Reg : REGISTERS;  { Interrupt register values }
 
+{ Detect DESQview. }
 FUNCTION Dv_There;
 BEGIN
   Reg.CX:=$4445;
@@ -49,6 +50,7 @@ BEGIN
   Dv_There:=Dv_Loaded;
 END;
 
+{ Yield to DESQview. }
 PROCEDURE Dv_Pause;
 BEGIN
   IF DV_Loaded THEN BEGIN
@@ -57,6 +59,7 @@ BEGIN
   END;
 END;
 
+{ Enter a critical section. }
 PROCEDURE Dv_Begin_Critical;
 BEGIN
   IF DV_Loaded THEN BEGIN
@@ -65,6 +68,7 @@ BEGIN
   END;
 END;
 
+{ Leave the critical section. }
 PROCEDURE Dv_End_Critical;
 BEGIN
   IF DV_Loaded THEN BEGIN
@@ -73,6 +77,7 @@ BEGIN
   END;
 END;
 
+{ Locate the virtual screen buffer. }
 FUNCTION DV_Video_Buffer;
 BEGIN
   Reg.AH:=$0F;

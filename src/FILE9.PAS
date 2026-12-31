@@ -1,3 +1,4 @@
+{ Directory listings and file maintenance. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S+,V-}
 unit file9;
 
@@ -17,6 +18,7 @@ procedure pointdate;
 
 implementation
 
+{ Align the directory columns. }
 function align2(s:astr):astr;
 begin
   if pos('.',s)=0 then s:=mln(s,12)
@@ -24,12 +26,14 @@ begin
   align2:=s;
 end;
 
+{ Display directory information. }
 function info:astr;
 var pm:char;
     i:integer;
     s:astr;
-    dt:datetime;
+    dt:datetime;  { Date and time stamp }
 
+  { Format the time field. }
   function ti(i:integer):astr;
   var s:astr;
   begin
@@ -49,12 +53,13 @@ begin
   info:=s;
 end;
 
+{ Show a directory listing. }
 procedure dir(cd,x:astr; expanded:boolean);
-var abort,next,nofiles:boolean;
+var abort,next,nofiles:boolean;  { Cancellation requested, Skip to the next entry, Empty file selection }
     s:astr;
-    onlin:integer;
-    dfs:longint;
-    numfiles:integer;
+    onlin:integer;  { Caller online status }
+    dfs:longint;  { Result of freek }
+    numfiles:integer;  { File count }
 begin
   if (copy(cd,length(cd),1)<>'\') then cd:=cd+'\';
   abort:=FALSE;
@@ -97,9 +102,10 @@ begin
   printacr(s+#3#3+mrn(cstrl(dfs*1024),10)+#3#5+' bytes free',abort,next); }
 end;
 
+{ Show a directory listing. }
 procedure dirf(expanded:boolean);
-var fspec:astr;
-    abort,next,all:boolean;
+var fspec:astr;  { File search pattern }
+    abort,next,all:boolean;  { Cancellation requested, Skip to the next entry }
 begin
   prfmsg('FBRAWDIR','');
   gfn(fspec); abort:=FALSE; next:=FALSE;
@@ -108,11 +114,12 @@ begin
   dir(memuboard.dlpath,fspec,expanded);
 end;
 
+{ Select working directories. }
 procedure setdirs;
 var s,t:astr;
     i:integer;
-    done:boolean;
-    tempboard:integer;
+    done:boolean;  { Loop exit flag }
+    tempboard:integer;  { Previous selection to restore }
 begin
   if (novice in thisuser.ac) then fbaselist;
   done:=FALSE;
@@ -148,6 +155,7 @@ begin
   lastcommandovr:=TRUE;
 end;
 
+{ Set the file date reference. }
 procedure pointdate;
 var s:astr;
 begin
