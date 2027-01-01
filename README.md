@@ -41,6 +41,12 @@ Both rebuilt binaries are 100% SHA-256 bit-identical to the original release:
 
 The original DOS distribution archive (`rev96b4.zip` (579,907 B)) is attached to this repository's **GitHub Releases** so you have all default menus, data files, ANSI screens, and documentation needed to run the BBS. Extract the original archive into a DOS / DOSBox directory and replace the `.EXE` / `.OVR` files with the freshly compiled binaries from `BUILD\`.
 
+## Lineage & Source Provenance
+
+- **BBS Lineage:** WWIV / Telegard / Renegade lineage (`WWIV -> Telegard 2.5 -> Renegade -> Revelation BBS`)
+- **Surviving Original / Donor Source:** Partial surviving Revelation source (`rev96src`, `rev994`) plus ancestor source (`Renegade Y2K`, `Telegard 2.5`)
+- **Original vs. Reconstructed Coverage:** 75 / 91 units (**82.4%**) match surviving Revelation / Renegade-lineage source; the remaining 16 / 91 units (**17.6%**) were reconstructed directly from the v0.96b4 binary (see [`docs/LINEAGE_MAP.md`](docs/LINEAGE_MAP.md) for the full unit-by-unit breakdown).
+
 ## Preservation & Rights Disclaimer
 
 I claim **no ownership, copyright, or rights of any kind** over this software or this reconstructed source code. All rights remain with the original author(s) and rights holder(s).
